@@ -1,9 +1,5 @@
-node_modules/
+# Credenciais: nunca enviar para o GitHub
 .env
 
-# Playwright
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
+# Dependências (recriadas com npm install)
+node_modules/

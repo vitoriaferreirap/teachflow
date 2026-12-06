@@ -1,23 +1,21 @@
 <!DOCTYPE html>
-
-<html lang="pt-BR">
+<!-- Layout sem menu, usado só na tela de login: res.render('usuario/login', { layout: 'noMenu.handlebars' }) -->
+<html>
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sistema de Gerenciamento</title>
-    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/css/style.css">
+    <title>Sistema de Aulas de Inglês</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="../css/estilo.css">
 </head>
 
-<body class="d-flex flex-column min-vh-100">
-    <main class="container d-flex flex-grow-1 align-items-center justify-content-center py-5">
+<body>
+    <center>
+        <h2 class="mt-3">Sistema de Aulas de Inglês</h2>
         {{{body}}}
-    </main>
-
-    {{> footer}}
-
-    <script src="/bootstrap/js/bootstrap.bundle.min.js"></script>
+    </center>
 </body>
 
 </html>

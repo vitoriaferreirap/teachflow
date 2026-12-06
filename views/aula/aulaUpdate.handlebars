@@ -1,0 +1,29 @@
+{{!-- Edição de aula. O id vai escondido para o controller saber qual aula atualizar. --}}
+<h4>Editar aula</h4>
+{{#if erro}}
+<div class="alert alert-danger w-50">{{erro}}</div>
+{{/if}}
+<form action="/aulaUpdate" method="post" class="w-50">
+    <input type="hidden" name="id" value="{{aula.id}}">
+    <div class="form-group">
+        <label for="inputTitulo">Título</label>
+        <input type="text" class="form-control" id="inputTitulo" name="titulo" value="{{aula.titulo}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputDescricao">Descrição</label>
+        <textarea class="form-control" id="inputDescricao" name="descricao">{{aula.descricao}}</textarea>
+    </div>
+    <div class="form-group">
+        <label for="inputData">Data</label>
+        <input type="date" class="form-control" id="inputData" name="data" value="{{aula.data}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputTurma">Turma</label>
+        <select class="form-control" id="inputTurma" name="turma_id" required>
+            {{#each turmas}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Salvar</button>
+</form>

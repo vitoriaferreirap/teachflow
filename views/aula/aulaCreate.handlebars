@@ -1,0 +1,32 @@
+{{!-- Cadastro de aula. "turmas" vem do controllerAula.getCreate para o <select>. --}}
+<h4>Nova aula</h4>
+{{#if erro}}
+<div class="alert alert-danger w-50">{{erro}}</div>
+{{/if}}
+{{#unless turmas.length}}
+<div class="alert alert-warning w-50">Nenhuma turma cadastrada. Cadastre uma turma antes de criar aulas.</div>
+{{/unless}}
+<form action="/aulaCreate" method="post" class="w-50">
+    <div class="form-group">
+        <label for="inputTitulo">Título</label>
+        <input type="text" class="form-control" id="inputTitulo" name="titulo" value="{{aula.titulo}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputDescricao">Descrição</label>
+        <textarea class="form-control" id="inputDescricao" name="descricao">{{aula.descricao}}</textarea>
+    </div>
+    <div class="form-group">
+        <label for="inputData">Data</label>
+        {{!-- type="date" mostra um calendário e envia a data no formato AAAA-MM-DD, o mesmo do DATEONLY. --}}
+        <input type="date" class="form-control" id="inputData" name="data" value="{{aula.data}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputTurma">Turma</label>
+        <select class="form-control" id="inputTurma" name="turma_id" required>
+            {{#each turmas}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Cadastrar</button>
+</form>

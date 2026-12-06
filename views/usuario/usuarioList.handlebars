@@ -1,38 +1,32 @@
-<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <div>
-        <h1 class="h3 fw-semibold mb-1">Alunos</h1>
-        <p class="text-body-secondary mb-0">Usuários cadastrados no sistema</p>
-    </div>
-    <a href="/usuarioCreate" class="btn btn-primary">Cadastrar aluno</a>
-</div>
-
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th scope="col">Login</th>
-                    <th scope="col">Tipo</th>
-                </tr>
-            </thead>
-            <tbody>
-                {{#each usuarios}}
-                <tr>
-                    <td>{{login}}</td>
-                    <td>
-                        {{#if (eq tipo 1)}}
-                        <span class="badge text-bg-primary">Professora</span>
-                        {{else}}
-                        <span class="badge text-bg-secondary">Aluno</span>
-                        {{/if}}
-                    </td>
-                </tr>
-                {{else}}
-                <tr>
-                    <td colspan="2" class="text-center text-body-secondary py-4">Nenhum aluno cadastrado ainda.</td>
-                </tr>
-                {{/each}}
-            </tbody>
-        </table>
-    </div>
-</div>
+<!-- Lista de usuários. "usuarios" vem do res.render do controllerUsuario.getList. -->
+<h4>Usuários</h4>
+{{#if admin}}
+<a href="/usuarioCreate" class="btn btn-success mb-2">Novo usuário</a>
+{{/if}}
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Email</th>
+            <th scope="col">Perfil</th>
+            {{#if admin}}
+            <th scope="col">Editar</th>
+            <th scope="col">Excluir</th>
+            {{/if}}
+        </tr>
+    </thead>
+    <tbody>
+        {{#each usuarios}}
+        <tr>
+            <th scope="row">{{nome}}</th>
+            <td>{{email}}</td>
+            <td>{{perfil}}</td>
+            {{!-- Dentro do #each, ../admin acessa a variável "admin" de fora da lista --}}
+            {{#if ../admin}}
+            <td><a href="/usuarioUpdate/{{id}}">Editar</a></td>
+            <td><a href="/usuarioDelete/{{id}}" onclick="return confirm('Excluir este usuário?')">Excluir</a></td>
+            {{/if}}
+        </tr>
+        {{/each}}
+    </tbody>
+</table>

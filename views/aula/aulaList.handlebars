@@ -1,0 +1,29 @@
+{{!-- Lista de aulas. Cada aula vem com "turma" junto (include) e "dataFormatada" pronta do controller. --}}
+<h4>Aulas</h4>
+<a href="/aulaCreate" class="btn btn-success mb-2">Nova aula</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Título</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Turma</th>
+            <th scope="col">Editar</th>
+            <th scope="col">Excluir</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each aulas}}
+        <tr>
+            <td>{{dataFormatada}}</td>
+            <th scope="row">{{titulo}}</th>
+            <td>{{descricao}}</td>
+            <td>{{turma.nome}}</td>
+            <td><a href="/aulaUpdate/{{id}}">Editar</a></td>
+            <td><a href="/aulaDelete/{{id}}" onclick="return confirm('Excluir esta aula? Os materiais dela também serão excluídos.')">Excluir</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="6">Nenhuma aula cadastrada.</td></tr>
+        {{/each}}
+    </tbody>
+</table>

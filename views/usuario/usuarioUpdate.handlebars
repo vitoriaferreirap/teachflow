@@ -1,0 +1,30 @@
+<!-- Edição de usuário. O id vai escondido (hidden) para o controller saber qual registro atualizar. -->
+<h4>Editar usuário</h4>
+{{#if erro}}
+<div class="alert alert-danger w-50">{{erro}}</div>
+{{/if}}
+<form action="/usuarioUpdate" method="post" class="w-50">
+    <input type="hidden" name="id" value="{{usuario.id}}">
+    <div class="form-group">
+        <label for="inputNome">Nome</label>
+        <input type="text" class="form-control" id="inputNome" name="nome" value="{{usuario.nome}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputEmail">Email</label>
+        <input type="email" class="form-control" id="inputEmail" name="email" value="{{usuario.email}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputSenha">Nova senha</label>
+        {{!-- A senha atual nunca é mostrada (no banco só existe o hash). Em branco = mantém a atual. --}}
+        <input type="password" class="form-control" id="inputSenha" name="senha" placeholder="Deixe em branco para manter a senha atual">
+    </div>
+    <div class="form-group">
+        <label for="inputPerfil">Perfil</label>
+        <select class="form-control" id="inputPerfil" name="perfil">
+            {{#each perfis}}
+            <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Salvar</button>
+</form>

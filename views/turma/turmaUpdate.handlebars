@@ -1,0 +1,25 @@
+{{!-- Edição de turma. O id vai escondido para o controller saber qual turma atualizar. --}}
+<h4>Editar turma</h4>
+{{#if erro}}
+<div class="alert alert-danger w-50">{{erro}}</div>
+{{/if}}
+<form action="/turmaUpdate" method="post" class="w-50">
+    <input type="hidden" name="id" value="{{turma.id}}">
+    <div class="form-group">
+        <label for="inputNome">Nome</label>
+        <input type="text" class="form-control" id="inputNome" name="nome" value="{{turma.nome}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputDescricao">Descrição</label>
+        <textarea class="form-control" id="inputDescricao" name="descricao">{{turma.descricao}}</textarea>
+    </div>
+    <div class="form-group">
+        <label for="inputProfessora">Professora</label>
+        <select class="form-control" id="inputProfessora" name="professora_id" required>
+            {{#each professoras}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Salvar</button>
+</form>

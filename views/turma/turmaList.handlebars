@@ -1,0 +1,27 @@
+{{!-- Lista de turmas. Cada turma vem com "professora" junto, por causa do include no findAll. --}}
+<h4>Turmas</h4>
+<a href="/turmaCreate" class="btn btn-success mb-2">Nova turma</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Professora</th>
+            <th scope="col">Editar</th>
+            <th scope="col">Excluir</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each turmas}}
+        <tr>
+            <th scope="row">{{nome}}</th>
+            <td>{{descricao}}</td>
+            <td>{{professora.nome}}</td>
+            <td><a href="/turmaUpdate/{{id}}">Editar</a></td>
+            <td><a href="/turmaDelete/{{id}}" onclick="return confirm('Excluir esta turma? As aulas, materiais e matrículas dela também serão excluídos.')">Excluir</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="5">Nenhuma turma cadastrada.</td></tr>
+        {{/each}}
+    </tbody>
+</table>

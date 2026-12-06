@@ -1,44 +1,75 @@
+// Arquivo de rotas: liga cada URL (+ método HTTP) à função do controller que a atende.
 const express = require('express');
 const db = require('../config/db_sequelize');
 const controllerUsuario = require('../controllers/controllerUsuario');
-const controllerComentario = require('../controllers/controllerComentario');
-const { exigirLogin, exigirProfessora } = require('../middlewares/auth');
+const controllerTurma = require('../controllers/controllerTurma');
+const controllerAula = require('../controllers/controllerAula');
+const middlewares = require('../middlewares/middlewares');
+const bcrypt = require('bcrypt');
+
+// express.Router() cria um "mini-app" só de rotas, que depois é registrado no app.js com app.use().
 const route = express.Router();
+
+// sync() compara os models com o banco e cria as tabelas que ainda NÃO existem.
+// Não apaga dados e não altera tabelas que já existem.
+// Se mudar os campos de um model já criado, use uma vez sync({force: true}), que APAGA e recria
+// todas as tabelas (perde os dados!), e depois volte para sync().
+db.sequelize.sync().then(async () => {
+    // findOrCreate procura um registro com o where; se não existir, cria com where + defaults.
+    // Assim o primeiro admin é criado só uma vez, e não a cada vez que o servidor sobe.
+    // Login inicial: admin@admin.com / 1234 (troque a senha depois pela tela de editar usuário).
+    await db.Usuario.findOrCreate({
+        where: { email: 'admin@admin.com' },
+        defaults: { nome: 'Administrador', senha: await bcrypt.hash('1234', 10), perfil: 'admin' }
+    });
+    console.log('Banco sincronizado');
+});
+
 
 module.exports = route;
 
+//Home
+// route.get(caminho, funcao) responde a requisições GET nesse caminho.
+route.get("/home", function (req, res) {
 
-// LER UMA ROTA PROTEGIDA
-//   route.get("/home", exigirLogin, controller)
-//                       1º roda     2º roda só se o 1º chamar next()
-// O Express executa as funções da esquerda para a direita.
-// O middleware (exigirLogin / exigirProfessora) decide se o controller roda.
-// Ver middlewares/auth.js
+    // req.session guarda dados do usuário entre uma requisição e outra (sessão do express-session).
+    if (req.session.login) {
+        // res.render('home') desenha a view views/home.handlebars dentro do layout main.
+        res.render('home')
+    }
+    else
+        // res.redirect('/') manda o navegador ir para outra URL (aqui, a tela de login).
+        res.redirect('/');
+});
 
-//Rotas públicas (qualquer pessoa, sem login) 
-//Site público (portfólio da professora)
-route.get("/", function (req, res) { res.render('site/inicio', { layout: 'site' }) });
-
-//Usuario - Login e Logout
-route.get("/login", controllerUsuario.getLogin);
+//Controller Usuario
+route.get("/", controllerUsuario.getLogin);
 route.post("/login", controllerUsuario.postLogin);
-route.post("/logout", controllerUsuario.postLogout);
+route.get("/logout", controllerUsuario.getLogout);
 
-//Rotas para qualquer usuário logado (aluno ou professora)
+// CRUD de usuários: só o admin. O middleware permitir('admin') roda ANTES do controller;
+// se o perfil não for admin, a requisição para ali (403) e o controller nem é chamado.
+route.get("/usuarioCreate", middlewares.permitir('admin'), controllerUsuario.getCreate);
+route.post("/usuarioCreate", middlewares.permitir('admin'), controllerUsuario.postCreate);
+route.get("/usuarioList", middlewares.permitir('admin'), controllerUsuario.getList);
+route.get("/usuarioUpdate/:id", middlewares.permitir('admin'), controllerUsuario.getUpdate);
+route.post("/usuarioUpdate", middlewares.permitir('admin'), controllerUsuario.postUpdate);
+route.get("/usuarioDelete/:id", middlewares.permitir('admin'), controllerUsuario.getDelete);
 
-//Home (área logada)
-route.get("/home", exigirLogin, function (req, res) { res.render('home') });
+//Controller Turma
+// CRUD de turmas: admin e professora. O aluno recebe 403.
+route.get("/turmaCreate", middlewares.permitir('admin', 'professora'), controllerTurma.getCreate);
+route.post("/turmaCreate", middlewares.permitir('admin', 'professora'), controllerTurma.postCreate);
+route.get("/turmaList", middlewares.permitir('admin', 'professora'), controllerTurma.getList);
+route.get("/turmaUpdate/:id", middlewares.permitir('admin', 'professora'), controllerTurma.getUpdate);
+route.post("/turmaUpdate", middlewares.permitir('admin', 'professora'), controllerTurma.postUpdate);
+route.get("/turmaDelete/:id", middlewares.permitir('admin', 'professora'), controllerTurma.getDelete);
 
-//Comentarios-CRUD
-route.get("/comentarioCreate", exigirLogin, controllerComentario.getCreate);
-route.post("/comentarioCreate", exigirLogin, controllerComentario.postCreate);
-route.get("/comentarioList", exigirLogin, controllerComentario.getList);
-
-// Rotas só da professora 
-// Protegemos o GET (ver a página) E o POST (enviar o formulário):
-// sem proteger o POST, alguém poderia enviar o formulário por fora da página.
-
-//Usuario - CRUD
-route.get("/usuarioCreate", exigirProfessora, controllerUsuario.getCreate);
-route.post("/usuarioCreate", exigirProfessora, controllerUsuario.postCreate);
-route.get("/usuarioList", exigirProfessora, controllerUsuario.getList);
+//Controller Aula
+// CRUD de aulas: admin e professora. (O aluno verá as aulas pela área do aluno, numa etapa futura.)
+route.get("/aulaCreate", middlewares.permitir('admin', 'professora'), controllerAula.getCreate);
+route.post("/aulaCreate", middlewares.permitir('admin', 'professora'), controllerAula.postCreate);
+route.get("/aulaList", middlewares.permitir('admin', 'professora'), controllerAula.getList);
+route.get("/aulaUpdate/:id", middlewares.permitir('admin', 'professora'), controllerAula.getUpdate);
+route.post("/aulaUpdate", middlewares.permitir('admin', 'professora'), controllerAula.postUpdate);
+route.get("/aulaDelete/:id", middlewares.permitir('admin', 'professora'), controllerAula.getDelete);
