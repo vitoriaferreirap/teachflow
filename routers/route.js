@@ -4,6 +4,8 @@ const db = require('../config/db_sequelize');
 const controllerUsuario = require('../controllers/controllerUsuario');
 const controllerTurma = require('../controllers/controllerTurma');
 const controllerAula = require('../controllers/controllerAula');
+const controllerMaterial = require('../controllers/controllerMaterial');
+const controllerMatricula = require('../controllers/controllerMatricula');
 const middlewares = require('../middlewares/middlewares');
 const bcrypt = require('bcrypt');
 
@@ -73,3 +75,21 @@ route.get("/aulaList", middlewares.permitir('admin', 'professora'), controllerAu
 route.get("/aulaUpdate/:id", middlewares.permitir('admin', 'professora'), controllerAula.getUpdate);
 route.post("/aulaUpdate", middlewares.permitir('admin', 'professora'), controllerAula.postUpdate);
 route.get("/aulaDelete/:id", middlewares.permitir('admin', 'professora'), controllerAula.getDelete);
+
+//Controller Material
+// CRUD de materiais: admin e professora.
+route.get("/materialCreate", middlewares.permitir('admin', 'professora'), controllerMaterial.getCreate);
+route.post("/materialCreate", middlewares.permitir('admin', 'professora'), controllerMaterial.postCreate);
+route.get("/materialList", middlewares.permitir('admin', 'professora'), controllerMaterial.getList);
+route.get("/materialUpdate/:id", middlewares.permitir('admin', 'professora'), controllerMaterial.getUpdate);
+route.post("/materialUpdate", middlewares.permitir('admin', 'professora'), controllerMaterial.postUpdate);
+route.get("/materialDelete/:id", middlewares.permitir('admin', 'professora'), controllerMaterial.getDelete);
+
+//Controller Matricula
+// CRUD da tabela intermediária (N:N aluno <-> turma): admin e professora.
+route.get("/matriculaCreate", middlewares.permitir('admin', 'professora'), controllerMatricula.getCreate);
+route.post("/matriculaCreate", middlewares.permitir('admin', 'professora'), controllerMatricula.postCreate);
+route.get("/matriculaList", middlewares.permitir('admin', 'professora'), controllerMatricula.getList);
+route.get("/matriculaUpdate/:id", middlewares.permitir('admin', 'professora'), controllerMatricula.getUpdate);
+route.post("/matriculaUpdate", middlewares.permitir('admin', 'professora'), controllerMatricula.postUpdate);
+route.get("/matriculaDelete/:id", middlewares.permitir('admin', 'professora'), controllerMatricula.getDelete);

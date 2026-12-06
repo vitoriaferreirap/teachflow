@@ -1,0 +1,30 @@
+{{!-- Nova matrícula: escolhe um aluno e uma turma. Grava uma linha na tabela intermediária "matriculas". --}}
+<h4>Nova matrícula</h4>
+{{#if erro}}
+<div class="alert alert-danger w-50">{{erro}}</div>
+{{/if}}
+{{#unless alunos.length}}
+<div class="alert alert-warning w-50">Nenhum aluno cadastrado. Cadastre um usuário com perfil "aluno" primeiro.</div>
+{{/unless}}
+{{#unless turmas.length}}
+<div class="alert alert-warning w-50">Nenhuma turma cadastrada. Cadastre uma turma primeiro.</div>
+{{/unless}}
+<form action="/matriculaCreate" method="post" class="w-50">
+    <div class="form-group">
+        <label for="inputAluno">Aluno</label>
+        <select class="form-control" id="inputAluno" name="aluno_id" required>
+            {{#each alunos}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="inputTurma">Turma</label>
+        <select class="form-control" id="inputTurma" name="turma_id" required>
+            {{#each turmas}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Matricular</button>
+</form>

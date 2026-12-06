@@ -1,0 +1,27 @@
+{{!-- Lista de matrículas. Cada matrícula vem com "aluno" e "turma" (include com array no controller). --}}
+<h4>Matrículas</h4>
+<a href="/matriculaCreate" class="btn btn-success mb-2">Nova matrícula</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Turma</th>
+            <th scope="col">Aluno</th>
+            <th scope="col">Email do aluno</th>
+            <th scope="col">Editar</th>
+            <th scope="col">Excluir</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each matriculas}}
+        <tr>
+            <th scope="row">{{turma.nome}}</th>
+            <td>{{aluno.nome}}</td>
+            <td>{{aluno.email}}</td>
+            <td><a href="/matriculaUpdate/{{id}}">Editar</a></td>
+            <td><a href="/matriculaDelete/{{id}}" onclick="return confirm('Remover este aluno da turma?')">Excluir</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="5">Nenhuma matrícula cadastrada.</td></tr>
+        {{/each}}
+    </tbody>
+</table>

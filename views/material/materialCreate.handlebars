@@ -1,0 +1,36 @@
+{{!-- Cadastro de material. "aulas" e "tipos" vêm do controllerMaterial.getCreate para os <select>. --}}
+<h4>Novo material</h4>
+{{#if erro}}
+<div class="alert alert-danger w-50">{{erro}}</div>
+{{/if}}
+{{#unless aulas.length}}
+<div class="alert alert-warning w-50">Nenhuma aula cadastrada. Cadastre uma aula antes de adicionar materiais.</div>
+{{/unless}}
+<form action="/materialCreate" method="post" class="w-50">
+    <div class="form-group">
+        <label for="inputTitulo">Título</label>
+        <input type="text" class="form-control" id="inputTitulo" name="titulo" value="{{material.titulo}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputTipo">Tipo</label>
+        <select class="form-control" id="inputTipo" name="tipo">
+            {{#each tipos}}
+            <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="inputUrl">URL (link do PDF ou do vídeo)</label>
+        {{!-- type="url" faz o navegador já conferir se é um link. O model confere de novo (isUrl). --}}
+        <input type="url" class="form-control" id="inputUrl" name="url" value="{{material.url}}" placeholder="https://..." required>
+    </div>
+    <div class="form-group">
+        <label for="inputAula">Aula</label>
+        <select class="form-control" id="inputAula" name="aula_id" required>
+            {{#each aulas}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Cadastrar</button>
+</form>

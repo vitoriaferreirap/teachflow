@@ -66,8 +66,28 @@
                             <a class="dropdown-item" href="/aulaList">Listar</a>
                         </div>
                     </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMateriais" role="button"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Materiais
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMateriais">
+                            <a class="dropdown-item" href="/materialCreate">Criar</a>
+                            <a class="dropdown-item" href="/materialList">Listar</a>
+                        </div>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMatriculas" role="button"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Matrículas
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMatriculas">
+                            <a class="dropdown-item" href="/matriculaCreate">Criar</a>
+                            <a class="dropdown-item" href="/matriculaList">Listar</a>
+                        </div>
+                    </li>
                     {{/if}}
-                    {{!-- Materiais e Matrículas entram no menu nas próximas etapas. --}}
+                    {{!-- A área do aluno (Minhas turmas) entra no menu na próxima etapa. --}}
                     <li class="nav-item">
                         <a class="nav-link" href="/logout">Logout</a>
                     </li>

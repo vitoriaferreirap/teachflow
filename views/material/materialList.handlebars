@@ -1,0 +1,32 @@
+{{!-- Lista de materiais. Cada material vem com aula e turma (include aninhado no controller). --}}
+<h4>Materiais</h4>
+<a href="/materialCreate" class="btn btn-success mb-2">Novo material</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Título</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Link</th>
+            <th scope="col">Aula</th>
+            <th scope="col">Turma</th>
+            <th scope="col">Editar</th>
+            <th scope="col">Excluir</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each materiais}}
+        <tr>
+            <th scope="row">{{titulo}}</th>
+            <td>{{tipo}}</td>
+            {{!-- target="_blank" abre o link em outra aba; rel="noopener" é uma proteção recomendada junto com ele. --}}
+            <td><a href="{{url}}" target="_blank" rel="noopener">Abrir</a></td>
+            <td>{{aula.titulo}}</td>
+            <td>{{aula.turma.nome}}</td>
+            <td><a href="/materialUpdate/{{id}}">Editar</a></td>
+            <td><a href="/materialDelete/{{id}}" onclick="return confirm('Excluir este material?')">Excluir</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="7">Nenhum material cadastrado.</td></tr>
+        {{/each}}
+    </tbody>
+</table>

@@ -20,6 +20,8 @@ db.sequelize = sequelize;
 db.Usuario = require('../models/relational/usuario.js')(sequelize, Sequelize);
 db.Turma = require('../models/relational/turma.js')(sequelize, Sequelize);
 db.Aula = require('../models/relational/aula.js')(sequelize, Sequelize);
+db.Material = require('../models/relational/material.js')(sequelize, Sequelize);
+db.Matricula = require('../models/relational/matricula.js')(sequelize, Sequelize);
 
 // ===== RELACIONAMENTOS =====
 
@@ -38,6 +40,25 @@ db.Turma.belongsTo(db.Usuario, { foreignKey: 'professora_id', as: 'professora', 
 db.Turma.hasMany(db.Aula, { foreignKey: 'turma_id', as: 'aulas', onDelete: 'CASCADE' });
 db.Aula.belongsTo(db.Turma, { foreignKey: 'turma_id', as: 'turma', onDelete: 'CASCADE' });
 
-// Os próximos relacionamentos (materiais e matrículas) serão definidos aqui nas próximas etapas.
+// 1:N - Aula -> Materiais: uma aula tem vários materiais; cada material pertence a uma aula.
+//   onDelete: 'CASCADE' -> excluir a aula exclui os materiais dela.
+//   (E como a turma também apaga as aulas em cascata: excluir a turma apaga aulas E materiais.)
+db.Aula.hasMany(db.Material, { foreignKey: 'aula_id', as: 'materiais', onDelete: 'CASCADE' });
+db.Material.belongsTo(db.Aula, { foreignKey: 'aula_id', as: 'aula', onDelete: 'CASCADE' });
+
+// N:N - Alunos (usuarios) <-> Turmas, pela tabela intermediária matriculas.
+// Um aluno pode estar em várias turmas, e uma turma tem vários alunos.
+// belongsToMany liga os dois lados "através" (through) do model Matricula:
+//   foreignKey = coluna da matrícula que aponta para ESTE model; otherKey = coluna que aponta para o OUTRO.
+//   "as" precisa ser diferente de "turmas" (já usado no 1:N da professora).
+// Com isso dá para buscar, por exemplo, uma turma com seus alunos: findByPk(id, { include: 'alunos' }).
+// Excluir o aluno ou a turma apaga as matrículas deles (onDelete: 'CASCADE').
+db.Usuario.belongsToMany(db.Turma, { through: db.Matricula, foreignKey: 'aluno_id', otherKey: 'turma_id', as: 'turmasMatriculadas', onDelete: 'CASCADE' });
+db.Turma.belongsToMany(db.Usuario, { through: db.Matricula, foreignKey: 'turma_id', otherKey: 'aluno_id', as: 'alunos', onDelete: 'CASCADE' });
+
+// Ligações diretas com a tabela intermediária, para o CRUD de matrículas:
+// a lista de matrículas mostra o nome do aluno e da turma (include 'aluno' e 'turma').
+db.Matricula.belongsTo(db.Usuario, { foreignKey: 'aluno_id', as: 'aluno', onDelete: 'CASCADE' });
+db.Matricula.belongsTo(db.Turma, { foreignKey: 'turma_id', as: 'turma', onDelete: 'CASCADE' });
 
 module.exports = db;

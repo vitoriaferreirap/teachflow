@@ -1,0 +1,25 @@
+{{!-- Edição de matrícula: troca o aluno ou a turma desta linha da tabela intermediária. --}}
+<h4>Editar matrícula</h4>
+{{#if erro}}
+<div class="alert alert-danger w-50">{{erro}}</div>
+{{/if}}
+<form action="/matriculaUpdate" method="post" class="w-50">
+    <input type="hidden" name="id" value="{{matricula.id}}">
+    <div class="form-group">
+        <label for="inputAluno">Aluno</label>
+        <select class="form-control" id="inputAluno" name="aluno_id" required>
+            {{#each alunos}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="inputTurma">Turma</label>
+        <select class="form-control" id="inputTurma" name="turma_id" required>
+            {{#each turmas}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Salvar</button>
+</form>

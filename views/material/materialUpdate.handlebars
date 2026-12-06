@@ -1,0 +1,33 @@
+{{!-- Edição de material. O id vai escondido para o controller saber qual material atualizar. --}}
+<h4>Editar material</h4>
+{{#if erro}}
+<div class="alert alert-danger w-50">{{erro}}</div>
+{{/if}}
+<form action="/materialUpdate" method="post" class="w-50">
+    <input type="hidden" name="id" value="{{material.id}}">
+    <div class="form-group">
+        <label for="inputTitulo">Título</label>
+        <input type="text" class="form-control" id="inputTitulo" name="titulo" value="{{material.titulo}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputTipo">Tipo</label>
+        <select class="form-control" id="inputTipo" name="tipo">
+            {{#each tipos}}
+            <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="inputUrl">URL (link do PDF ou do vídeo)</label>
+        <input type="url" class="form-control" id="inputUrl" name="url" value="{{material.url}}" required>
+    </div>
+    <div class="form-group">
+        <label for="inputAula">Aula</label>
+        <select class="form-control" id="inputAula" name="aula_id" required>
+            {{#each aulas}}
+            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+            {{/each}}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Salvar</button>
+</form>
