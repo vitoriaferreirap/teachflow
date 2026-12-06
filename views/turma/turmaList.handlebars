@@ -1,27 +1,34 @@
 {{!-- Lista de turmas. Cada turma vem com "professora" junto, por causa do include no findAll. --}}
-<h4>Turmas</h4>
-<a href="/turmaCreate" class="btn btn-success mb-2">Nova turma</a>
-<table class="table">
-    <thead>
-        <tr>
-            <th scope="col">Nome</th>
-            <th scope="col">Descrição</th>
-            <th scope="col">Professora</th>
-            <th scope="col">Editar</th>
-            <th scope="col">Excluir</th>
-        </tr>
-    </thead>
-    <tbody>
-        {{#each turmas}}
-        <tr>
-            <th scope="row">{{nome}}</th>
-            <td>{{descricao}}</td>
-            <td>{{professora.nome}}</td>
-            <td><a href="/turmaUpdate/{{id}}">Editar</a></td>
-            <td><a href="/turmaDelete/{{id}}" onclick="return confirm('Excluir esta turma? As aulas, materiais e matrículas dela também serão excluídos.')">Excluir</a></td>
-        </tr>
-        {{else}}
-        <tr><td colspan="5">Nenhuma turma cadastrada.</td></tr>
-        {{/each}}
-    </tbody>
-</table>
+<div class="cabecalho-pagina">
+    <h3>Turmas</h3>
+    <a href="/turmaCreate" class="btn btn-primary">+ Nova turma</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Descrição</th>
+                    <th scope="col">Professora</th>
+                    <th scope="col" class="coluna-acoes">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each turmas}}
+                <tr>
+                    <td class="font-weight-bold">{{nome}}</td>
+                    <td class="texto-suave">{{descricao}}</td>
+                    <td>{{professora.nome}}</td>
+                    <td class="coluna-acoes">
+                        <a href="/turmaUpdate/{{id}}" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <a href="/turmaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta turma? As aulas, materiais e matrículas dela também serão excluídos.')">Excluir</a>
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="4" class="text-center texto-suave py-4">Nenhuma turma cadastrada.</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</div>

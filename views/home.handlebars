@@ -1,2 +1,63 @@
-{{!-- Tela inicial depois do login. É inserida no {{{body}}} do layout main. --}}
-<h3>Bem-vindo(a) ao Sistema de Aulas de Inglês</h3>
+{{!-- Tela inicial depois do login. Mostra atalhos diferentes para cada perfil
+      (as variáveis admin, podeGerenciar e aluno vêm do middleware sessionControl). --}}
+<div class="mb-4">
+    <h3 class="font-weight-bold">Olá, {{login}}!</h3>
+    <p class="texto-suave">O que você quer fazer hoje?</p>
+</div>
+
+<div class="row">
+    {{#if admin}}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="/usuarioList" class="card card-atalho h-100">
+            <div class="card-body">
+                <h5 class="card-title">Usuários</h5>
+                <p class="card-text texto-suave">Cadastre administradores, professoras e alunos.</p>
+            </div>
+        </a>
+    </div>
+    {{/if}}
+    {{#if podeGerenciar}}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="/turmaList" class="card card-atalho h-100">
+            <div class="card-body">
+                <h5 class="card-title">Turmas</h5>
+                <p class="card-text texto-suave">Organize as turmas e defina a professora de cada uma.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="/aulaList" class="card card-atalho h-100">
+            <div class="card-body">
+                <h5 class="card-title">Aulas</h5>
+                <p class="card-text texto-suave">Publique as aulas de cada turma, com data e descrição.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="/materialList" class="card card-atalho h-100">
+            <div class="card-body">
+                <h5 class="card-title">Materiais</h5>
+                <p class="card-text texto-suave">Adicione links de PDF e vídeo às aulas.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="/matriculaList" class="card card-atalho h-100">
+            <div class="card-body">
+                <h5 class="card-title">Matrículas</h5>
+                <p class="card-text texto-suave">Coloque os alunos nas turmas.</p>
+            </div>
+        </a>
+    </div>
+    {{/if}}
+    {{#if aluno}}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="/minhasTurmas" class="card card-atalho h-100">
+            <div class="card-body">
+                <h5 class="card-title">Minhas turmas</h5>
+                <p class="card-text texto-suave">Veja suas turmas, as aulas e os materiais de estudo.</p>
+            </div>
+        </a>
+    </div>
+    {{/if}}
+</div>

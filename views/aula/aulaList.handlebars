@@ -1,29 +1,36 @@
 {{!-- Lista de aulas. Cada aula vem com "turma" junto (include) e "dataFormatada" pronta do controller. --}}
-<h4>Aulas</h4>
-<a href="/aulaCreate" class="btn btn-success mb-2">Nova aula</a>
-<table class="table">
-    <thead>
-        <tr>
-            <th scope="col">Data</th>
-            <th scope="col">Título</th>
-            <th scope="col">Descrição</th>
-            <th scope="col">Turma</th>
-            <th scope="col">Editar</th>
-            <th scope="col">Excluir</th>
-        </tr>
-    </thead>
-    <tbody>
-        {{#each aulas}}
-        <tr>
-            <td>{{dataFormatada}}</td>
-            <th scope="row">{{titulo}}</th>
-            <td>{{descricao}}</td>
-            <td>{{turma.nome}}</td>
-            <td><a href="/aulaUpdate/{{id}}">Editar</a></td>
-            <td><a href="/aulaDelete/{{id}}" onclick="return confirm('Excluir esta aula? Os materiais dela também serão excluídos.')">Excluir</a></td>
-        </tr>
-        {{else}}
-        <tr><td colspan="6">Nenhuma aula cadastrada.</td></tr>
-        {{/each}}
-    </tbody>
-</table>
+<div class="cabecalho-pagina">
+    <h3>Aulas</h3>
+    <a href="/aulaCreate" class="btn btn-primary">+ Nova aula</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">Data</th>
+                    <th scope="col">Título</th>
+                    <th scope="col">Descrição</th>
+                    <th scope="col">Turma</th>
+                    <th scope="col" class="coluna-acoes">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each aulas}}
+                <tr>
+                    <td><span class="aula-data">{{dataFormatada}}</span></td>
+                    <td class="font-weight-bold">{{titulo}}</td>
+                    <td class="texto-suave">{{descricao}}</td>
+                    <td>{{turma.nome}}</td>
+                    <td class="coluna-acoes">
+                        <a href="/aulaUpdate/{{id}}" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <a href="/aulaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta aula? Os materiais dela também serão excluídos.')">Excluir</a>
+                    </td>
+                </tr>
+                {{else}}
+                <tr><td colspan="5" class="text-center texto-suave py-4">Nenhuma aula cadastrada.</td></tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</div>

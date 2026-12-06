@@ -1,21 +1,19 @@
 <!DOCTYPE html>
-<!-- Layout sem menu, usado só na tela de login: res.render('usuario/login', { layout: 'noMenu.handlebars' }) -->
-<html>
+{{!-- Layout sem menu, usado só na tela de login: res.render('usuario/login', { layout: 'noMenu.handlebars' }) --}}
+<html lang="pt-br">
 
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sistema de Aulas de Inglês</title>
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
-    <link rel="stylesheet" type="text/css" href="../css/estilo.css">
+    <link rel="stylesheet" type="text/css" href="/css/estilo.css">
 </head>
 
 <body>
-    <center>
-        <h2 class="mt-3">Sistema de Aulas de Inglês</h2>
+    <div class="pagina-login">
         {{{body}}}
-    </center>
+    </div>
 </body>
 
 </html>

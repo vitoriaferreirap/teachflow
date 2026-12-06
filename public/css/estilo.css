@@ -1,0 +1,110 @@
+/* Estilos próprios do sistema. Complementam o Bootstrap 4 (carregado no layout pela CDN).
+   As variáveis (--cor-...) guardam as cores em um lugar só: trocar aqui muda o site inteiro. */
+:root {
+    --cor-primaria: #4f46e5;       /* índigo: botões e destaques */
+    --cor-primaria-escura: #3730a3;
+    --cor-fundo: #f4f5fb;          /* cinza bem claro do fundo da página */
+    --cor-texto-suave: #6b7280;
+}
+
+body {
+    background: var(--cor-fundo);
+    min-height: 100vh;
+}
+
+/* Links comuns na cor do sistema (o Bootstrap usa azul por padrão) */
+a { color: var(--cor-primaria); }
+a:hover { color: var(--cor-primaria-escura); }
+
+/* ===== Barra de navegação ===== */
+.navbar-sistema {
+    background: linear-gradient(90deg, var(--cor-primaria-escura), var(--cor-primaria));
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+.navbar-sistema .navbar-brand { font-weight: 700; letter-spacing: .3px; }
+.navbar-sistema .nav-link { color: rgba(255, 255, 255, .85) !important; }
+.navbar-sistema .nav-link:hover { color: #fff !important; }
+.usuario-logado { color: #fff; font-size: .9rem; }
+
+/* ===== Cabeçalho de cada página (título + botão de ação) ===== */
+.cabecalho-pagina {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+.cabecalho-pagina h3 { margin: 0; font-weight: 600; }
+
+/* ===== Cartões (cards) ===== */
+.card {
+    border: none;
+    border-radius: .75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 4px 12px rgba(0, 0, 0, .04);
+}
+.card-formulario { max-width: 560px; }
+
+/* Cartões de atalho da Home e das turmas do aluno: sobem um pouco ao passar o mouse */
+.card-atalho {
+    transition: transform .15s, box-shadow .15s;
+    color: inherit;
+}
+.card-atalho:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(79, 70, 229, .18);
+    text-decoration: none;
+    color: inherit;
+}
+.card-atalho .card-title { color: var(--cor-primaria); font-weight: 600; }
+
+/* ===== Tabelas ===== */
+.table thead th {
+    border-top: none;
+    color: var(--cor-texto-suave);
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.table td, .table th { vertical-align: middle; }
+.coluna-acoes { white-space: nowrap; text-align: right; }
+
+/* ===== Botões na cor do sistema ===== */
+.btn-primary { background: var(--cor-primaria); border-color: var(--cor-primaria); }
+.btn-primary:hover { background: var(--cor-primaria-escura); border-color: var(--cor-primaria-escura); }
+.btn-outline-primary { color: var(--cor-primaria); border-color: var(--cor-primaria); }
+.btn-outline-primary:hover { background: var(--cor-primaria); border-color: var(--cor-primaria); }
+
+/* ===== Etiquetas (badges) de perfil e tipo de material ===== */
+.badge-admin { background: #fee2e2; color: #991b1b; }
+.badge-professora { background: #e0e7ff; color: #3730a3; }
+.badge-aluno { background: #dcfce7; color: #166534; }
+.badge-pdf { background: #fee2e2; color: #991b1b; }
+.badge-video { background: #fef3c7; color: #92400e; }
+.badge { font-weight: 600; padding: .4em .7em; }
+
+/* ===== Tela de login ===== */
+.pagina-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--cor-primaria-escura), var(--cor-primaria) 60%, #818cf8);
+}
+.card-login { width: 100%; max-width: 400px; }
+.logo-login {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--cor-primaria);
+}
+
+/* ===== Área do aluno: lista de aulas ===== */
+.aula-data {
+    display: inline-block;
+    background: #e0e7ff;
+    color: var(--cor-primaria-escura);
+    border-radius: .5rem;
+    padding: .15rem .6rem;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-right: .5rem;
+}
+.texto-suave { color: var(--cor-texto-suave); }

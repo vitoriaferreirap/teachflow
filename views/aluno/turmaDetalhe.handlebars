@@ -1,26 +1,26 @@
 {{!-- Aulas e materiais de uma turma do aluno (include aninhado turma -> aulas -> materiais). Só leitura. --}}
-<h4>{{turma.nome}}</h4>
-<p>Professora: {{turma.professora.nome}}</p>
-{{#if turma.descricao}}<p>{{turma.descricao}}</p>{{/if}}
-
-<div class="w-75 text-left">
-    {{#each turma.aulas}}
-    <div class="card mb-3">
-        <div class="card-body">
-            <h5 class="card-title">{{dataFormatada}} - {{titulo}}</h5>
-            {{#if descricao}}<p class="card-text">{{descricao}}</p>{{/if}}
-            {{!-- #each dentro de #each: percorre os materiais DESTA aula --}}
-            {{#each materiais}}
-            <a href="{{url}}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm mr-2 mb-1">
-                [{{tipo}}] {{titulo}}
-            </a>
-            {{else}}
-            <small class="text-muted">Nenhum material nesta aula.</small>
-            {{/each}}
-        </div>
-    </div>
-    {{else}}
-    <p>Nenhuma aula publicada nesta turma ainda.</p>
-    {{/each}}
+<a href="/minhasTurmas" class="texto-suave">&larr; Minhas turmas</a>
+<div class="mt-2 mb-4">
+    <h3 class="font-weight-bold mb-1">{{turma.nome}}</h3>
+    <p class="texto-suave mb-1">Professora: {{turma.professora.nome}}</p>
+    {{#if turma.descricao}}<p class="mb-0">{{turma.descricao}}</p>{{/if}}
 </div>
-<a href="/minhasTurmas" class="btn btn-secondary">Voltar para Minhas turmas</a>
+
+{{#each turma.aulas}}
+<div class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title mb-2"><span class="aula-data">{{dataFormatada}}</span>{{titulo}}</h5>
+        {{#if descricao}}<p class="card-text texto-suave">{{descricao}}</p>{{/if}}
+        {{!-- #each dentro de #each: percorre os materiais DESTA aula --}}
+        {{#each materiais}}
+        <a href="{{url}}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary mr-2 mb-1">
+            <span class="badge badge-{{tipo}} mr-1">{{tipo}}</span> {{titulo}}
+        </a>
+        {{else}}
+        <small class="texto-suave">Nenhum material nesta aula.</small>
+        {{/each}}
+    </div>
+</div>
+{{else}}
+<div class="card"><div class="card-body text-center texto-suave py-5">Nenhuma aula publicada nesta turma ainda.</div></div>
+{{/each}}

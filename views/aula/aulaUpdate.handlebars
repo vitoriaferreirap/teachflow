@@ -1,29 +1,40 @@
-{{!-- Edição de aula. O id vai escondido para o controller saber qual aula atualizar. --}}
-<h4>Editar aula</h4>
-{{#if erro}}
-<div class="alert alert-danger w-50">{{erro}}</div>
-{{/if}}
-<form action="/aulaUpdate" method="post" class="w-50">
-    <input type="hidden" name="id" value="{{aula.id}}">
-    <div class="form-group">
-        <label for="inputTitulo">Título</label>
-        <input type="text" class="form-control" id="inputTitulo" name="titulo" value="{{aula.titulo}}" required>
+{{!-- Editar aula. "turmas" vem do controllerAula para o <select>. --}}
+<div class="cabecalho-pagina"><h3>Editar aula</h3></div>
+<div class="card card-formulario">
+    <div class="card-body">
+        {{#if erro}}
+        <div class="alert alert-danger">{{erro}}</div>
+        {{/if}}
+        {{#unless turmas.length}}
+        <div class="alert alert-warning">Nenhuma turma cadastrada. Cadastre uma turma antes de criar aulas.</div>
+        {{/unless}}
+        <form action="/aulaUpdate" method="post">
+            <input type="hidden" name="id" value="{{aula.id}}">
+            <div class="form-group">
+                <label for="inputTitulo">Título</label>
+                <input type="text" class="form-control" id="inputTitulo" name="titulo" value="{{aula.titulo}}" required>
+            </div>
+            <div class="form-group">
+                <label for="inputDescricao">Descrição <small class="texto-suave">(opcional)</small></label>
+                <textarea class="form-control" id="inputDescricao" name="descricao" rows="3">{{aula.descricao}}</textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-5">
+                    <label for="inputData">Data</label>
+                    {{!-- type="date" mostra um calendário e envia a data no formato AAAA-MM-DD, o mesmo do DATEONLY. --}}
+                    <input type="date" class="form-control" id="inputData" name="data" value="{{aula.data}}" required>
+                </div>
+                <div class="form-group col-md-7">
+                    <label for="inputTurma">Turma</label>
+                    <select class="form-control" id="inputTurma" name="turma_id" required>
+                        {{#each turmas}}
+                        <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <a href="/aulaList" class="btn btn-link texto-suave">Cancelar</a>
+        </form>
     </div>
-    <div class="form-group">
-        <label for="inputDescricao">Descrição</label>
-        <textarea class="form-control" id="inputDescricao" name="descricao">{{aula.descricao}}</textarea>
-    </div>
-    <div class="form-group">
-        <label for="inputData">Data</label>
-        <input type="date" class="form-control" id="inputData" name="data" value="{{aula.data}}" required>
-    </div>
-    <div class="form-group">
-        <label for="inputTurma">Turma</label>
-        <select class="form-control" id="inputTurma" name="turma_id" required>
-            {{#each turmas}}
-            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
-            {{/each}}
-        </select>
-    </div>
-    <button type="submit" class="btn btn-primary">Salvar</button>
-</form>
+</div>

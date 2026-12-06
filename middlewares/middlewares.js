@@ -15,6 +15,7 @@ module.exports = {
             // res.locals são variáveis que ficam disponíveis em TODAS as views desta requisição.
             // O layout usa {{login}} para mostrar o nome e {{admin}}, {{professora}} e {{aluno}} para montar o menu.
             res.locals.login = req.session.login;
+            res.locals.perfil = req.session.perfil; // mostrado ao lado do nome, na barra de navegação
             res.locals.admin = req.session.perfil == 'admin';
             res.locals.professora = req.session.perfil == 'professora';
             res.locals.aluno = req.session.perfil == 'aluno';

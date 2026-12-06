@@ -1,28 +1,34 @@
-{{!-- Cadastro de turma. "professoras" vem do controllerTurma.getCreate (usuárias com perfil professora). --}}
-<h4>Nova turma</h4>
-{{#if erro}}
-<div class="alert alert-danger w-50">{{erro}}</div>
-{{/if}}
-{{#unless professoras.length}}
-<div class="alert alert-warning w-50">Nenhuma professora cadastrada. Cadastre uma usuária com perfil "professora" antes de criar turmas.</div>
-{{/unless}}
-<form action="/turmaCreate" method="post" class="w-50">
-    <div class="form-group">
-        <label for="inputNome">Nome</label>
-        <input type="text" class="form-control" id="inputNome" name="nome" value="{{turma.nome}}" required>
+{{!-- Nova turma. "professoras" vem do controllerTurma (usuárias com perfil professora). --}}
+<div class="cabecalho-pagina"><h3>Nova turma</h3></div>
+<div class="card card-formulario">
+    <div class="card-body">
+        {{#if erro}}
+        <div class="alert alert-danger">{{erro}}</div>
+        {{/if}}
+        {{#unless professoras.length}}
+        <div class="alert alert-warning">Nenhuma professora cadastrada. Cadastre uma usuária com perfil "professora" antes.</div>
+        {{/unless}}
+        <form action="/turmaCreate" method="post">
+
+            <div class="form-group">
+                <label for="inputNome">Nome</label>
+                <input type="text" class="form-control" id="inputNome" name="nome" value="{{turma.nome}}" required>
+            </div>
+            <div class="form-group">
+                <label for="inputDescricao">Descrição <small class="texto-suave">(opcional)</small></label>
+                <textarea class="form-control" id="inputDescricao" name="descricao" rows="3">{{turma.descricao}}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="inputProfessora">Professora</label>
+                {{!-- O value de cada option é o id da professora: vai para req.body.professora_id (a chave estrangeira). --}}
+                <select class="form-control" id="inputProfessora" name="professora_id" required>
+                    {{#each professoras}}
+                    <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Cadastrar</button>
+            <a href="/turmaList" class="btn btn-link texto-suave">Cancelar</a>
+        </form>
     </div>
-    <div class="form-group">
-        <label for="inputDescricao">Descrição</label>
-        <textarea class="form-control" id="inputDescricao" name="descricao">{{turma.descricao}}</textarea>
-    </div>
-    <div class="form-group">
-        <label for="inputProfessora">Professora</label>
-        {{!-- O value de cada option é o id da professora: vai para req.body.professora_id (a chave estrangeira). --}}
-        <select class="form-control" id="inputProfessora" name="professora_id" required>
-            {{#each professoras}}
-            <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
-            {{/each}}
-        </select>
-    </div>
-    <button type="submit" class="btn btn-primary">Cadastrar</button>
-</form>
+</div>
