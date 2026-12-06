@@ -1,0 +1,24 @@
+{{!-- Área do aluno: turmas em que o aluno logado está matriculado (vêm do N:N, include 'turmasMatriculadas'). --}}
+<h4>Minhas turmas</h4>
+<table class="table w-75">
+    <thead>
+        <tr>
+            <th scope="col">Turma</th>
+            <th scope="col">Descrição</th>
+            <th scope="col">Professora</th>
+            <th scope="col">Aulas</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each turmas}}
+        <tr>
+            <th scope="row">{{nome}}</th>
+            <td>{{descricao}}</td>
+            <td>{{professora.nome}}</td>
+            <td><a href="/minhasTurmas/{{id}}">Ver aulas</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="4">Você ainda não está matriculado em nenhuma turma.</td></tr>
+        {{/each}}
+    </tbody>
+</table>

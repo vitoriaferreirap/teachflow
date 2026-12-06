@@ -1,5 +1,7 @@
 // Middlewares: funções que rodam ANTES do controller. Recebem (req, res, next):
 // chamar next() deixa a requisição seguir; não chamar (ex.: redirecionar) interrompe o caminho.
+const db = require('../config/db_sequelize');
+
 module.exports = {
     // Registra no console cada requisição: URL + método + data.
     logRegister(req, res, next) {
@@ -40,5 +42,26 @@ module.exports = {
                 res.status(403).render('acessoNegado');
             }
         };
+    },
+    // Permissão do aluno em UMA turma: só deixa abrir /minhasTurmas/:id se o aluno logado
+    // estiver matriculado nessa turma. Sem isso, um aluno poderia trocar o número na URL
+    // e ver as aulas de uma turma que não é dele.
+    // É async porque precisa consultar o banco (tabela intermediária matriculas) antes de decidir.
+    async alunoMatriculado(req, res, next) {
+        try {
+            // findOne na tabela intermediária: existe a linha (aluno logado, turma da URL)?
+            const matricula = await db.Matricula.findOne({
+                where: { aluno_id: req.session.usuarioId, turma_id: req.params.id }
+            });
+            if (matricula) {
+                next();
+            } else {
+                res.status(403).render('acessoNegado');
+            }
+        } catch (err) {
+            // Ex.: /minhasTurmas/abc (id que não é número) gera erro no banco: também nega o acesso.
+            console.log(err);
+            res.status(403).render('acessoNegado');
+        }
     }
 };

@@ -1,0 +1,59 @@
+// ETAPA 8 - Controller da Área do Aluno (só leitura). O banco é simulado com mock.method.
+const { describe, test, mock, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert');
+const db = require('../config/db_sequelize');
+const controllerAluno = require('../controllers/controllerAluno');
+const { criarRes, registroFalso } = require('./helpers');
+
+beforeEach(() => mock.method(console, 'log', () => {}));
+afterEach(() => mock.restoreAll());
+
+describe('Área do aluno', () => {
+
+    // Minhas turmas: busca o aluno DA SESSÃO com as turmas do N:N (include 'turmasMatriculadas').
+    test('getMinhasTurmas mostra as turmas em que o aluno logado está matriculado', async () => {
+        const findByPk = mock.method(db.Usuario, 'findByPk', async () => ({
+            turmasMatriculadas: [registroFalso({ id: 1, nome: 'Básico', professora: { nome: 'Ana' } })]
+        }));
+        const res = criarRes();
+        await controllerAluno.getMinhasTurmas({ session: { usuarioId: 10 } }, res);
+
+        assert.strictEqual(findByPk.mock.calls[0].arguments[0], 10);
+        assert.strictEqual(findByPk.mock.calls[0].arguments[1].include.as, 'turmasMatriculadas');
+        assert.strictEqual(res.view, 'aluno/minhasTurmas');
+        assert.deepStrictEqual(res.dados.turmas.map(t => t.nome), ['Básico']);
+    });
+
+    // Aluno sem matrícula: a lista vem vazia (a view mostra "nenhuma turma").
+    test('getMinhasTurmas sem matrículas mostra lista vazia', async () => {
+        mock.method(db.Usuario, 'findByPk', async () => ({ turmasMatriculadas: [] }));
+        const res = criarRes();
+        await controllerAluno.getMinhasTurmas({ session: { usuarioId: 10 } }, res);
+        assert.deepStrictEqual(res.dados.turmas, []);
+    });
+
+    // Detalhe da turma: traz professora e aulas com materiais (include aninhado) e formata a data.
+    test('getTurma mostra as aulas e materiais da turma', async () => {
+        const findByPk = mock.method(db.Turma, 'findByPk', async () => registroFalso({
+            id: 3, nome: 'Básico', professora: { nome: 'Ana' },
+            aulas: [{ id: 1, titulo: 'Present Simple', data: '2026-12-06', materiais: [{ titulo: 'Verbos', tipo: 'pdf' }] }]
+        }));
+        const res = criarRes();
+        await controllerAluno.getTurma({ params: { id: '3' } }, res);
+
+        const include = findByPk.mock.calls[0].arguments[1].include;
+        assert.deepStrictEqual(include.map(i => i.as), ['professora', 'aulas']);
+        assert.strictEqual(include[1].include.as, 'materiais');
+        assert.strictEqual(res.view, 'aluno/turmaDetalhe');
+        assert.strictEqual(res.dados.turma.aulas[0].dataFormatada, '06/12/2026');
+        assert.strictEqual(res.dados.turma.aulas[0].materiais[0].titulo, 'Verbos');
+    });
+
+    // Se a turma não existir, volta para Minhas turmas.
+    test('getTurma com turma inexistente volta para Minhas turmas', async () => {
+        mock.method(db.Turma, 'findByPk', async () => null);
+        const res = criarRes();
+        await controllerAluno.getTurma({ params: { id: '999' } }, res);
+        assert.strictEqual(res.redirecionou, '/minhasTurmas');
+    });
+});

@@ -87,7 +87,11 @@
                         </div>
                     </li>
                     {{/if}}
-                    {{!-- A área do aluno (Minhas turmas) entra no menu na próxima etapa. --}}
+                    {{#if aluno}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/minhasTurmas">Minhas turmas</a>
+                    </li>
+                    {{/if}}
                     <li class="nav-item">
                         <a class="nav-link" href="/logout">Logout</a>
                     </li>

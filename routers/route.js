@@ -6,6 +6,7 @@ const controllerTurma = require('../controllers/controllerTurma');
 const controllerAula = require('../controllers/controllerAula');
 const controllerMaterial = require('../controllers/controllerMaterial');
 const controllerMatricula = require('../controllers/controllerMatricula');
+const controllerAluno = require('../controllers/controllerAluno');
 const middlewares = require('../middlewares/middlewares');
 const bcrypt = require('bcrypt');
 
@@ -93,3 +94,9 @@ route.get("/matriculaList", middlewares.permitir('admin', 'professora'), control
 route.get("/matriculaUpdate/:id", middlewares.permitir('admin', 'professora'), controllerMatricula.getUpdate);
 route.post("/matriculaUpdate", middlewares.permitir('admin', 'professora'), controllerMatricula.postUpdate);
 route.get("/matriculaDelete/:id", middlewares.permitir('admin', 'professora'), controllerMatricula.getDelete);
+
+//Controller Aluno (área do aluno, só leitura)
+// Os middlewares rodam em sequência, da esquerda para a direita:
+// 1º permitir('aluno') confere o perfil; 2º alunoMatriculado confere se ele está nessa turma.
+route.get("/minhasTurmas", middlewares.permitir('aluno'), controllerAluno.getMinhasTurmas);
+route.get("/minhasTurmas/:id", middlewares.permitir('aluno'), middlewares.alunoMatriculado, controllerAluno.getTurma);

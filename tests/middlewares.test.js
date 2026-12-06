@@ -104,3 +104,35 @@ describe('permitir (permissão por perfil)', () => {
         assert.strictEqual(res.statusCode, 403);
     });
 });
+
+describe('alunoMatriculado (aluno só abre turma em que está matriculado)', () => {
+    const db = require('../config/db_sequelize');
+
+    // Se existe a matrícula (aluno logado + turma da URL), deixa passar.
+    test('aluno matriculado na turma passa', async () => {
+        const findOne = mock.method(db.Matricula, 'findOne', async () => ({ id: 1 }));
+        await middlewares.alunoMatriculado({ session: { usuarioId: 10 }, params: { id: '3' } }, criarRes(), next);
+        assert.strictEqual(next.mock.callCount(), 1);
+        // Confere que a busca usa o aluno DA SESSÃO (e não um id que viesse do navegador).
+        assert.deepStrictEqual(findOne.mock.calls[0].arguments[0].where, { aluno_id: 10, turma_id: '3' });
+    });
+
+    // Se não existe a matrícula, barra com 403 (ex.: aluno trocou o número da turma na URL).
+    test('aluno NÃO matriculado na turma é barrado com 403', async () => {
+        mock.method(db.Matricula, 'findOne', async () => null);
+        const res = criarRes();
+        await middlewares.alunoMatriculado({ session: { usuarioId: 10 }, params: { id: '99' } }, res, next);
+        assert.strictEqual(next.mock.callCount(), 0);
+        assert.strictEqual(res.statusCode, 403);
+        assert.strictEqual(res.view, 'acessoNegado');
+    });
+
+    // Se a consulta der erro (ex.: id "abc" na URL), também nega o acesso.
+    test('erro na consulta também nega o acesso', async () => {
+        mock.method(db.Matricula, 'findOne', async () => { throw new Error('id inválido'); });
+        const res = criarRes();
+        await middlewares.alunoMatriculado({ session: { usuarioId: 10 }, params: { id: 'abc' } }, res, next);
+        assert.strictEqual(next.mock.callCount(), 0);
+        assert.strictEqual(res.statusCode, 403);
+    });
+});
