@@ -12,7 +12,7 @@ function formatarData(data) {
 module.exports = {
     async getMinhasTurmas(req, res) {
         try {
-            // Aqui o relacionamento N:N é usado de verdade:
+            // Aqui o relacionamento N:N 
             // busca o aluno logado (id guardado na sessão no login) e, com include 'turmasMatriculadas'
             // (belongsToMany), o Sequelize faz o JOIN usuarios -> matriculas -> turmas
             // e traz só as turmas em que ele está matriculado. Cada turma vem também com a professora.

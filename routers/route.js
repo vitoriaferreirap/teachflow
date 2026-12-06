@@ -20,7 +20,7 @@ const route = express.Router();
 db.sequelize.sync().then(async () => {
     // findOrCreate procura um registro com o where; se não existir, cria com where + defaults.
     // Assim o primeiro admin é criado só uma vez, e não a cada vez que o servidor sobe.
-    // Login inicial: admin@admin.com / 1234 (troque a senha depois pela tela de editar usuário).
+    // Login inicial: admin@admin.com / 1234 
     await db.Usuario.findOrCreate({
         where: { email: 'admin@admin.com' },
         defaults: { nome: 'Administrador', senha: await bcrypt.hash('1234', 10), perfil: 'admin' }
@@ -69,7 +69,7 @@ route.post("/turmaUpdate", middlewares.permitir('admin', 'professora'), controll
 route.get("/turmaDelete/:id", middlewares.permitir('admin', 'professora'), controllerTurma.getDelete);
 
 //Controller Aula
-// CRUD de aulas: admin e professora. (O aluno verá as aulas pela área do aluno, numa etapa futura.)
+// CRUD de aulas: admin e professora. (O aluno vê as aulas pela área do aluno, em /minhasTurmas.)
 route.get("/aulaCreate", middlewares.permitir('admin', 'professora'), controllerAula.getCreate);
 route.post("/aulaCreate", middlewares.permitir('admin', 'professora'), controllerAula.postCreate);
 route.get("/aulaList", middlewares.permitir('admin', 'professora'), controllerAula.getList);

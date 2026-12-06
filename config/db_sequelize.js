@@ -23,7 +23,6 @@ db.Aula = require('../models/relational/aula.js')(sequelize, Sequelize);
 db.Material = require('../models/relational/material.js')(sequelize, Sequelize);
 db.Matricula = require('../models/relational/matricula.js')(sequelize, Sequelize);
 
-// ===== RELACIONAMENTOS =====
 
 // 1:N - Professora (usuario) -> Turmas: uma professora tem várias turmas; cada turma tem uma professora.
 // hasMany: "Usuario tem muitas Turmas". Cria a FK professora_id na tabela turmas.
