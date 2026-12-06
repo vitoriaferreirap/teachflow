@@ -7,6 +7,9 @@
 process.loadEnvFile();
 
 const routes = require('./routers/route');
+const rotasApi = require('./routers/api');
+const swaggerUi = require('swagger-ui-express');
+const documentacaoApi = require('./docs/swagger');
 const handlebars = require('express-handlebars');
 const express = require('express');
 var session = require('express-session');
@@ -37,6 +40,18 @@ app.set('view engine','handlebars');
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// ===== ENTREGA 2: API REST =====
+// Registrada ANTES do sessionControl: a API não usa sessão (usa token), então não pode ser
+// redirecionada para a tela de login. O Express testa as rotas na ordem em que são registradas.
+// /api      -> rotas da API (routers/api.js), protegidas por token JWT
+// /api-docs -> documentação interativa (Swagger UI), gerada a partir de docs/swagger.js
+app.use('/api', middlewares.logRegister, rotasApi);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(documentacaoApi));
+// Middleware de erro (tem 4 parâmetros): se o corpo enviado à API não for um JSON válido,
+// o express.json() gera um erro; aqui ele vira uma resposta 400 em JSON, em vez de uma página HTML.
+app.use('/api', (err, req, res, next) => res.status(400).json({ erro: 'Corpo da requisição não é um JSON válido.' }));
+
+// ===== ENTREGA 1: MVC =====
 // Middlewares globais: rodam em TODA requisição, antes das rotas.
 // logRegister registra a requisição no console; sessionControl exige login.
 app.use(middlewares.logRegister,middlewares.sessionControl)

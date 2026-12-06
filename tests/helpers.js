@@ -17,4 +17,22 @@ function registroFalso(dados) {
     return { ...dados, toJSON: () => dados };
 }
 
-module.exports = { criarRes, registroFalso };
+// "res" falso para a API (Entrega 2): anota o status e o JSON enviado.
+// statusCode começa em 200, que é o padrão do Express quando ninguém chama res.status().
+function criarResApi() {
+    const res = { statusCode: 200, corpo: undefined, encerrou: false };
+    res.status = (codigo) => { res.statusCode = codigo; return res; };
+    res.json = (dados) => { res.corpo = dados; return res; };
+    res.end = () => { res.encerrou = true; return res; };
+    return res;
+}
+
+// Imita um registro do Sequelize que pode ser atualizado: update() copia os dados para o próprio objeto.
+function registroEditavel(dados) {
+    const registro = { ...dados };
+    registro.toJSON = () => { const { toJSON, update, ...resto } = registro; return resto; };
+    registro.update = async (novos) => { Object.assign(registro, novos); return registro; };
+    return registro;
+}
+
+module.exports = { criarRes, registroFalso, criarResApi, registroEditavel };

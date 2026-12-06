@@ -1,5 +1,8 @@
 {{!-- Área do aluno: turmas em que o aluno logado está matriculado (vêm do N:N, include 'turmasMatriculadas'). --}}
-<div class="cabecalho-pagina"><h3>Minhas turmas</h3></div>
+<div class="cabecalho-pagina">
+    {{!-- visaoAdmin vem do controller quando quem abriu foi o admin (ele vê todas as turmas) --}}
+    <h3>{{#if visaoAdmin}}Todas as turmas <small class="texto-suave">(visão do aluno)</small>{{else}}Minhas turmas{{/if}}</h3>
+</div>
 <div class="row">
     {{#each turmas}}
     <div class="col-md-6 col-lg-4 mb-4">
@@ -16,7 +19,7 @@
     </div>
     {{else}}
     <div class="col-12">
-        <div class="card"><div class="card-body text-center texto-suave py-5">Você ainda não está matriculado em nenhuma turma.</div></div>
+        <div class="card"><div class="card-body text-center texto-suave py-5">{{#if visaoAdmin}}Nenhuma turma cadastrada.{{else}}Você ainda não está matriculado em nenhuma turma.{{/if}}</div></div>
     </div>
     {{/each}}
 </div>

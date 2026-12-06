@@ -9,6 +9,8 @@ beforeEach(() => {
     mock.method(console, 'log', () => {});
     // Toda tela de formulário busca as professoras: simulamos duas.
     mock.method(db.Usuario, 'findAll', async () => [{ id: 1, nome: 'Ana' }, { id: 2, nome: 'Carla' }]);
+    // Por padrão, a conferência "é professora?" encontra a usuária (findOne devolve um registro).
+    mock.method(db.Usuario, 'findOne', async () => ({ id: 2 }));
 });
 afterEach(() => mock.restoreAll());
 
@@ -30,6 +32,35 @@ describe('CRUD de turmas', () => {
         await controllerTurma.postCreate({ body: { nome: 'Básico', descricao: 'Manhã', professora_id: '2' } }, res);
         assert.deepStrictEqual(create.mock.calls[0].arguments[0], { nome: 'Básico', descricao: 'Manhã', professora_id: '2' });
         assert.strictEqual(res.redirecionou, '/turmaList');
+    });
+
+    // A conferência do perfil busca um usuário com aquele id E perfil professora.
+    test('postCreate confere se a responsável tem perfil professora', async () => {
+        mock.method(db.Turma, 'create', async () => ({}));
+        await controllerTurma.postCreate({ body: { nome: 'Básico', professora_id: '2' } }, criarRes());
+        assert.deepStrictEqual(db.Usuario.findOne.mock.calls[0].arguments[0].where, { id: '2', perfil: 'professora' });
+    });
+
+    // Se o id enviado não for de uma professora (ex.: formulário alterado no navegador), não grava.
+    test('postCreate recusa responsável que não é professora', async () => {
+        db.Usuario.findOne.mock.mockImplementation(async () => null); // findOne não acha professora com esse id
+        const create = mock.method(db.Turma, 'create', async () => ({}));
+        const res = criarRes();
+        await controllerTurma.postCreate({ body: { nome: 'Básico', professora_id: '99' } }, res);
+        assert.strictEqual(create.mock.callCount(), 0);
+        assert.strictEqual(res.view, 'turma/turmaCreate');
+        assert.match(res.dados.erro, /perfil professora/);
+    });
+
+    // A mesma conferência vale na edição.
+    test('postUpdate recusa responsável que não é professora', async () => {
+        db.Usuario.findOne.mock.mockImplementation(async () => null);
+        const update = mock.method(db.Turma, 'update', async () => [1]);
+        const res = criarRes();
+        await controllerTurma.postUpdate({ body: { id: '5', nome: 'Básico', professora_id: '99' } }, res);
+        assert.strictEqual(update.mock.callCount(), 0);
+        assert.strictEqual(res.view, 'turma/turmaUpdate');
+        assert.match(res.dados.erro, /perfil professora/);
     });
 
     // Se o banco der erro no cadastro, o formulário volta com mensagem e mantém o que foi digitado.

@@ -12,6 +12,15 @@ function formatarData(data) {
 module.exports = {
     async getMinhasTurmas(req, res) {
         try {
+            // O admin não tem matrículas: para ele, mostramos TODAS as turmas (visão do aluno, só leitura).
+            if (req.session.perfil == 'admin') {
+                const todas = await db.Turma.findAll({
+                    include: { model: db.Usuario, as: 'professora', attributes: ['nome'] },
+                    order: [['nome', 'ASC']]
+                });
+                return res.render('aluno/minhasTurmas', { turmas: todas.map(t => t.toJSON()), visaoAdmin: true });
+            }
+
             // Aqui o relacionamento N:N 
             // busca o aluno logado (id guardado na sessão no login) e, com include 'turmasMatriculadas'
             // (belongsToMany), o Sequelize faz o JOIN usuarios -> matriculas -> turmas

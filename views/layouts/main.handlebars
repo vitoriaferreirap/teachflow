@@ -93,6 +93,11 @@
                         <a class="nav-link" href="/minhasTurmas">Minhas turmas</a>
                     </li>
                     {{/if}}
+                    {{#if admin}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/minhasTurmas">Visão do aluno</a>
+                    </li>
+                    {{/if}}
                 </ul>
                 {{!-- Lado direito: nome e perfil de quem está logado + botão Sair --}}
                 <span class="usuario-logado mr-3">{{login}} <span class="badge badge-light ml-1">{{perfil}}</span></span>

@@ -10,6 +10,8 @@ beforeEach(() => {
     // Os formulários buscam alunos e turmas: simulamos dois de cada.
     mock.method(db.Usuario, 'findAll', async () => [{ id: 10, nome: 'Bia' }, { id: 11, nome: 'Caio' }]);
     mock.method(db.Turma, 'findAll', async () => [{ id: 1, nome: 'Básico' }, { id: 2, nome: 'Avançado' }]);
+    // Por padrão, a conferência "é aluno?" encontra o usuário (findOne devolve um registro).
+    mock.method(db.Usuario, 'findOne', async () => ({ id: 10 }));
 });
 afterEach(() => mock.restoreAll());
 
@@ -32,6 +34,33 @@ describe('CRUD de matrículas', () => {
         await controllerMatricula.postCreate({ body: { aluno_id: '10', turma_id: '2' } }, res);
         assert.deepStrictEqual(create.mock.calls[0].arguments[0], { aluno_id: '10', turma_id: '2' });
         assert.strictEqual(res.redirecionou, '/matriculaList');
+    });
+
+    // A conferência busca um usuário com aquele id E perfil aluno.
+    test('postCreate confere se o usuário tem perfil aluno', async () => {
+        mock.method(db.Matricula, 'create', async () => ({}));
+        await controllerMatricula.postCreate({ body: { aluno_id: '10', turma_id: '2' } }, criarRes());
+        assert.deepStrictEqual(db.Usuario.findOne.mock.calls[0].arguments[0].where, { id: '10', perfil: 'aluno' });
+    });
+
+    // Se o id enviado não for de um aluno (ex.: uma professora), não matricula.
+    test('postCreate recusa usuário que não é aluno', async () => {
+        db.Usuario.findOne.mock.mockImplementation(async () => null);
+        const create = mock.method(db.Matricula, 'create', async () => ({}));
+        const res = criarRes();
+        await controllerMatricula.postCreate({ body: { aluno_id: '1', turma_id: '2' } }, res);
+        assert.strictEqual(create.mock.callCount(), 0);
+        assert.strictEqual(res.dados.erro, 'Só usuários com perfil aluno podem ser matriculados.');
+    });
+
+    // A mesma conferência vale na edição.
+    test('postUpdate recusa usuário que não é aluno', async () => {
+        db.Usuario.findOne.mock.mockImplementation(async () => null);
+        const update = mock.method(db.Matricula, 'update', async () => [1]);
+        const res = criarRes();
+        await controllerMatricula.postUpdate({ body: { id: '3', aluno_id: '1', turma_id: '2' } }, res);
+        assert.strictEqual(update.mock.callCount(), 0);
+        assert.strictEqual(res.view, 'matricula/matriculaUpdate');
     });
 
     // Matricular o mesmo aluno duas vezes na mesma turma mostra uma mensagem específica.

@@ -127,6 +127,14 @@ describe('alunoMatriculado (aluno só abre turma em que está matriculado)', () 
         assert.strictEqual(res.view, 'acessoNegado');
     });
 
+    // O admin passa direto (acesso a todas as telas), sem nem consultar a matrícula.
+    test('admin passa sem precisar de matrícula', async () => {
+        const findOne = mock.method(db.Matricula, 'findOne', async () => null);
+        await middlewares.alunoMatriculado({ session: { perfil: 'admin', usuarioId: 1 }, params: { id: '3' } }, criarRes(), next);
+        assert.strictEqual(next.mock.callCount(), 1);
+        assert.strictEqual(findOne.mock.callCount(), 0);
+    });
+
     // Se a consulta der erro (ex.: id "abc" na URL), também nega o acesso.
     test('erro na consulta também nega o acesso', async () => {
         mock.method(db.Matricula, 'findOne', async () => { throw new Error('id inválido'); });

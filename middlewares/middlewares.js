@@ -49,6 +49,8 @@ module.exports = {
     // e ver as aulas de uma turma que não é dele.
     // É async porque precisa consultar o banco (tabela intermediária matriculas) antes de decidir.
     async alunoMatriculado(req, res, next) {
+        // O admin tem acesso a todas as telas: pode ver qualquer turma (só leitura), sem matrícula.
+        if (req.session.perfil == 'admin') return next();
         try {
             // findOne na tabela intermediária: existe a linha (aluno logado, turma da URL)?
             const matricula = await db.Matricula.findOne({

@@ -9,7 +9,7 @@ describe('Configuração (.env e db_sequelize)', () => {
     // Confere se o .env tem todas as variáveis que o app.js e o db_sequelize.js usam (sem mostrar os valores).
     test('o .env tem todas as variáveis necessárias', () => {
         process.loadEnvFile();
-        for (const nome of ['PG_HOST', 'PG_DATABASE', 'PG_USER', 'PG_PASSWORD', 'PORT', 'SESSION_SECRET']) {
+        for (const nome of ['PG_HOST', 'PG_DATABASE', 'PG_USER', 'PG_PASSWORD', 'PORT', 'SESSION_SECRET', 'JWT_SECRET']) {
             assert.ok(process.env[nome], 'Falta a variável ' + nome + ' no .env');
         }
     });

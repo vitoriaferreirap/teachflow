@@ -13,6 +13,15 @@ async function listaProfessoras(professoraAtualId) {
     return professoras.map(p => ({ id: p.id, nome: p.nome, selecionado: p.id == professoraAtualId }));
 }
 
+// Regra de negócio: a responsável pela turma precisa ser um usuário com perfil professora.
+// O <select> já mostra só professoras, mas o HTML pode ser alterado no navegador (ex.: pelo DevTools),
+// então o servidor confere de novo antes de gravar. Nunca confie só no que vem do formulário.
+async function ehProfessora(id) {
+    const usuario = await db.Usuario.findOne({ where: { id: id, perfil: 'professora' } });
+    return usuario != null;
+}
+const ERRO_PROFESSORA = 'A responsável pela turma precisa ser um usuário com perfil professora.';
+
 module.exports = {
     async getCreate(req, res) {
         try {
@@ -25,6 +34,9 @@ module.exports = {
     async postCreate(req, res) {
         try {
             const { nome, descricao, professora_id } = req.body;
+            if (!(await ehProfessora(professora_id))) {
+                return res.render('turma/turmaCreate', { erro: ERRO_PROFESSORA, turma: req.body, professoras: await listaProfessoras() });
+            }
             // create() faz o INSERT. professora_id é a chave estrangeira que liga a turma à professora.
             await db.Turma.create({ nome, descricao, professora_id });
             res.redirect('/turmaList');
@@ -68,6 +80,9 @@ module.exports = {
     async postUpdate(req, res) {
         try {
             const { id, nome, descricao, professora_id } = req.body;
+            if (!(await ehProfessora(professora_id))) {
+                return res.render('turma/turmaUpdate', { erro: ERRO_PROFESSORA, turma: req.body, professoras: await listaProfessoras() });
+            }
             // update(dados, { where }) faz o UPDATE só da turma com esse id.
             await db.Turma.update({ nome, descricao, professora_id }, { where: { id: id } });
             res.redirect('/turmaList');

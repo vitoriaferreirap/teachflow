@@ -24,6 +24,16 @@ describe('Área do aluno', () => {
         assert.deepStrictEqual(res.dados.turmas.map(t => t.nome), ['Básico']);
     });
 
+    // O admin vê TODAS as turmas (visão do aluno), com a marcação visaoAdmin para a view mudar o título.
+    test('getMinhasTurmas para o admin mostra todas as turmas', async () => {
+        const findAll = mock.method(db.Turma, 'findAll', async () => [registroFalso({ id: 1, nome: 'Básico' }), registroFalso({ id: 2, nome: 'Avançado' })]);
+        const res = criarRes();
+        await controllerAluno.getMinhasTurmas({ session: { usuarioId: 1, perfil: 'admin' } }, res);
+        assert.strictEqual(findAll.mock.callCount(), 1);
+        assert.strictEqual(res.dados.turmas.length, 2);
+        assert.strictEqual(res.dados.visaoAdmin, true);
+    });
+
     // Aluno sem matrícula: a lista vem vazia (a view mostra "nenhuma turma").
     test('getMinhasTurmas sem matrículas mostra lista vazia', async () => {
         mock.method(db.Usuario, 'findByPk', async () => ({ turmasMatriculadas: [] }));

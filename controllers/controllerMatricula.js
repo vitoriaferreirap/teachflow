@@ -18,6 +18,14 @@ async function listaTurmas(turmaAtualId) {
     return turmas.map(t => ({ id: t.id, nome: t.nome, selecionado: t.id == turmaAtualId }));
 }
 
+// Regra de negócio: só usuários com perfil aluno podem ser matriculados.
+// O <select> já mostra só alunos, mas o servidor confere de novo (o formulário pode ser alterado no navegador).
+async function ehAluno(id) {
+    const usuario = await db.Usuario.findOne({ where: { id: id, perfil: 'aluno' } });
+    return usuario != null;
+}
+const ERRO_ALUNO = 'Só usuários com perfil aluno podem ser matriculados.';
+
 // Mensagem de erro: SequelizeUniqueConstraintError = o índice único (aluno_id, turma_id) barrou a repetição.
 function mensagemErro(err) {
     return err.name == 'SequelizeUniqueConstraintError'
@@ -37,6 +45,9 @@ module.exports = {
     async postCreate(req, res) {
         try {
             const { aluno_id, turma_id } = req.body;
+            if (!(await ehAluno(aluno_id))) {
+                return res.render('matricula/matriculaCreate', { erro: ERRO_ALUNO, alunos: await listaAlunos(), turmas: await listaTurmas(turma_id) });
+            }
             // create() faz o INSERT de uma linha na tabela intermediária.
             await db.Matricula.create({ aluno_id, turma_id });
             res.redirect('/matriculaList');
@@ -82,6 +93,9 @@ module.exports = {
     async postUpdate(req, res) {
         try {
             const { id, aluno_id, turma_id } = req.body;
+            if (!(await ehAluno(aluno_id))) {
+                return res.render('matricula/matriculaUpdate', { erro: ERRO_ALUNO, matricula: req.body, alunos: await listaAlunos(), turmas: await listaTurmas(turma_id) });
+            }
             // Editar uma matrícula = trocar o aluno ou a turma daquela linha.
             await db.Matricula.update({ aluno_id, turma_id }, { where: { id: id } });
             res.redirect('/matriculaList');

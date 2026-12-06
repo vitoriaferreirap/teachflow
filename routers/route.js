@@ -98,5 +98,6 @@ route.get("/matriculaDelete/:id", middlewares.permitir('admin', 'professora'), c
 //Controller Aluno (área do aluno, só leitura)
 // Os middlewares rodam em sequência, da esquerda para a direita:
 // 1º permitir('aluno') confere o perfil; 2º alunoMatriculado confere se ele está nessa turma.
-route.get("/minhasTurmas", middlewares.permitir('aluno'), controllerAluno.getMinhasTurmas);
-route.get("/minhasTurmas/:id", middlewares.permitir('aluno'), middlewares.alunoMatriculado, controllerAluno.getTurma);
+// O admin também entra (acesso a todas as telas): ele vê todas as turmas, como o aluno as veria.
+route.get("/minhasTurmas", middlewares.permitir('aluno', 'admin'), controllerAluno.getMinhasTurmas);
+route.get("/minhasTurmas/:id", middlewares.permitir('aluno', 'admin'), middlewares.alunoMatriculado, controllerAluno.getTurma);
