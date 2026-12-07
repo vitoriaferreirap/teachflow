@@ -11,7 +11,8 @@ const ERROS = {
     401: erro('Token não informado, inválido ou expirado'),
     403: erro('O perfil do usuário não tem permissão'),
     404: erro('Registro não encontrado'),
-    409: erro('Registro duplicado (ex.: email já cadastrado, aluno já matriculado na turma)')
+    409: erro('Registro duplicado (ex.: email já cadastrado, aluno já matriculado na turma)'),
+    500: erro('Erro inesperado no servidor (ex.: banco de dados fora do ar)')
 };
 const json = (schema) => ({ content: { 'application/json': { schema } } });
 const ref = (nome) => ({ $ref: '#/components/schemas/' + nome });
@@ -52,7 +53,7 @@ function crud(caminho, tag, nome, perfis, filtro) {
     };
 }
 
-module.exports = {
+const documentacao = {
     openapi: '3.0.3',
     info: {
         title: 'TeachFlow - API REST (Entrega 2)',
@@ -62,7 +63,7 @@ module.exports = {
             '**Autenticação:** faça `POST /login` com email e senha. A resposta traz um `token` (JWT, válido por 2 horas). ' +
             'Clique em **Authorize** (cadeado) e cole o token: ele será enviado em todas as rotas no cabeçalho ' +
             '`Authorization: Bearer <token>`.\n\n' +
-            '**Perfis:** `admin` (tudo), `professora` (turmas, aulas, materiais e matrículas) e `aluno` (só leitura das próprias turmas).\n\n' +
+            '**Perfis:** `admin` (tudo), `professora` (turmas, aulas, materiais e matrículas) e `aluno` (vê as próprias turmas, aulas e materiais e responde aos avisos de remarcação de aula).\n\n' +
             '**Formato dos erros:** `{ "erro": "mensagem", "detalhes": ["..."] }`.'
     },
     servers: [{ url: '/api' }],
@@ -110,6 +111,23 @@ module.exports = {
                 parameters: [parametroId],
                 responses: { 200: { description: 'Turma completa', ...json(ref('TurmaCompleta')) }, 400: ERROS[400], 401: ERROS[401], 403: erro('Perfil sem permissão ou aluno não matriculado na turma'), 404: ERROS[404] }
             }
+        },
+        '/minhas-turmas/{id}/resposta': {
+            post: {
+                tags: ['Área do aluno'], summary: 'Responder ao aviso de remarcação de uma aula',
+                description: 'Perfil permitido: aluno matriculado na turma. Se responder de novo, a resposta nova substitui a anterior.',
+                parameters: [parametroId],
+                requestBody: { required: true, ...json(ref('RespostaAviso')) },
+                responses: { 200: { description: 'Resposta registrada', ...json({ type: 'object', properties: { aula_id: { type: 'integer' }, resposta: { type: 'string' }, confirmados: { type: 'array', items: { type: 'integer' } }, recusados: { type: 'array', items: { type: 'integer' } } } }) }, 400: erro('Resposta inválida ou aula sem aviso de remarcação'), 401: ERROS[401], 403: erro('Não é aluno ou não está matriculado na turma'), 404: erro('Aula não encontrada nesta turma') }
+            }
+        },
+        '/aulas/{id}/aviso': {
+            delete: {
+                tags: ['Aulas'], summary: 'Encerrar o aviso de remarcação da aula',
+                description: 'Perfis permitidos: admin e professora. A aula continua na data nova; data_anterior, confirmados e recusados voltam a ficar vazios.',
+                parameters: [parametroId],
+                responses: { 204: { description: 'Aviso encerrado' }, 401: ERROS[401], 403: ERROS[403], 404: ERROS[404] }
+            }
         }
     },
     components: {
@@ -118,7 +136,7 @@ module.exports = {
         },
         schemas: {
             Erro: { type: 'object', properties: { erro: { type: 'string', example: 'Dados inválidos.' }, detalhes: { type: 'array', items: { type: 'string' } } } },
-            Login: { type: 'object', required: ['email', 'senha'], properties: { email: { type: 'string', example: 'admin@admin.com' }, senha: { type: 'string', example: '1234' } } },
+            Login: { type: 'object', required: ['email', 'senha'], properties: { email: { type: 'string', example: 'admin@admin.com' }, senha: { type: 'string', example: 'senha_do_admin' } } },
             LoginResposta: { type: 'object', properties: { token: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIs...' }, usuario: ref('UsuarioResumo') } },
 
             UsuarioResumo: { type: 'object', properties: { id: { type: 'integer', example: 2 }, nome: { type: 'string', example: 'Ana' }, email: { type: 'string', example: 'ana@email.com' }, perfil: { type: 'string', example: 'professora' } } },
@@ -129,8 +147,9 @@ module.exports = {
             TurmaEntrada: { type: 'object', required: ['nome', 'professora_id'], properties: { nome: { type: 'string', example: 'Inglês Básico' }, descricao: { type: 'string', example: 'Turma da manhã' }, professora_id: { type: 'integer', example: 2, description: 'Id de um usuário com perfil professora' } } },
             TurmaCompleta: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' }, descricao: { type: 'string' }, professora: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' } } }, aulas: { type: 'array', items: { allOf: [ref('Aula'), { type: 'object', properties: { materiais: { type: 'array', items: ref('Material') } } }] } } } },
 
-            Aula: { type: 'object', properties: { id: { type: 'integer', example: 1 }, titulo: { type: 'string', example: 'Present Simple' }, descricao: { type: 'string', nullable: true }, data: { type: 'string', format: 'date', example: '2026-12-06' }, turma_id: { type: 'integer', example: 1 }, turma: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' } } } } },
-            AulaEntrada: { type: 'object', required: ['titulo', 'data', 'turma_id'], properties: { titulo: { type: 'string', example: 'Present Simple' }, descricao: { type: 'string', example: 'Verbos no presente' }, data: { type: 'string', format: 'date', example: '2026-12-06' }, turma_id: { type: 'integer', example: 1 } } },
+            Aula: { type: 'object', properties: { id: { type: 'integer', example: 1 }, titulo: { type: 'string', example: 'Present Simple' }, descricao: { type: 'string', nullable: true }, data: { type: 'string', format: 'date', example: '2026-12-06' }, turma_id: { type: 'integer', example: 1 }, data_anterior: { type: 'string', format: 'date', nullable: true, description: 'Preenchida quando a data foi alterada (aviso de remarcação). null = sem aviso.' }, confirmados: { type: 'array', items: { type: 'integer' }, description: 'Ids dos alunos que confirmaram a nova data' }, recusados: { type: 'array', items: { type: 'integer' }, description: 'Ids dos alunos que não podem na nova data' }, turma: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' } } } } },
+            RespostaAviso: { type: 'object', required: ['aula_id', 'resposta'], properties: { aula_id: { type: 'integer', example: 5 }, resposta: { type: 'string', enum: ['confirmo', 'nao_posso'] } } },
+            AulaEntrada: { type: 'object', required: ['titulo', 'data', 'turma_id'], description: 'Se um PUT mudar a data, a aula ganha um aviso de remarcação (data_anterior) e os alunos da turma precisam responder.', properties: { titulo: { type: 'string', example: 'Present Simple' }, descricao: { type: 'string', example: 'Verbos no presente' }, data: { type: 'string', format: 'date', example: '2026-12-06' }, turma_id: { type: 'integer', example: 1 } } },
 
             Material: { type: 'object', properties: { id: { type: 'integer', example: 1 }, titulo: { type: 'string', example: 'Lista de verbos' }, tipo: { type: 'string', enum: ['pdf', 'video'] }, url: { type: 'string', example: 'https://exemplo.com/verbos.pdf' }, aula_id: { type: 'integer', example: 1 } } },
             MaterialEntrada: { type: 'object', required: ['titulo', 'tipo', 'url', 'aula_id'], properties: { titulo: { type: 'string', example: 'Lista de verbos' }, tipo: { type: 'string', enum: ['pdf', 'video'] }, url: { type: 'string', example: 'https://exemplo.com/verbos.pdf', description: 'Precisa ser um link válido' }, aula_id: { type: 'integer', example: 1 } } },
@@ -140,3 +159,14 @@ module.exports = {
         }
     }
 };
+
+// O 500 pode acontecer em qualquer rota (o responderErro.js devolve 500 para erros inesperados).
+// Em vez de repetir em cada rota, este laço passa por todas as rotas (paths) e por todos os
+// métodos de cada uma (get, post...) e acrescenta o 500 na lista de respostas possíveis.
+for (const caminho of Object.values(documentacao.paths)) {
+    for (const operacao of Object.values(caminho)) {
+        operacao.responses[500] = ERROS[500];
+    }
+}
+
+module.exports = documentacao;

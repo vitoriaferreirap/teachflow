@@ -1,7 +1,7 @@
 {{!-- Lista de usuários. "usuarios" vem do res.render do controllerUsuario.getList. --}}
 <div class="cabecalho-pagina">
-    <h3>Usuários</h3>
-    {{#if admin}}<a href="/usuarioCreate" class="btn btn-primary">+ Novo usuário</a>{{/if}}
+    <h3><i class="bi bi-people"></i> Usuários</h3>
+    {{#if admin}}<a href="/usuarioCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo usuário</a>{{/if}}
 </div>
 <div class="card">
     <div class="table-responsive">
@@ -24,13 +24,13 @@
                     {{!-- Dentro do #each, ../admin acessa a variável "admin" de fora da lista --}}
                     {{#if ../admin}}
                     <td class="coluna-acoes">
-                        <a href="/usuarioUpdate/{{id}}" class="btn btn-sm btn-outline-primary">Editar</a>
-                        <a href="/usuarioDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir este usuário?')">Excluir</a>
+                        <a href="/usuarioUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+                        <a href="/usuarioDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir este usuário?')"><i class="bi bi-trash"></i> Excluir</a>
                     </td>
                     {{/if}}
                 </tr>
                 {{else}}
-                <tr><td colspan="4" class="text-center texto-suave py-4">Nenhum usuário cadastrado.</td></tr>
+                <tr><td colspan="4" class="text-center texto-suave py-5"><i class="bi bi-inbox icone-vazio"></i>Nenhum usuário cadastrado.</td></tr>
                 {{/each}}
             </tbody>
         </table>

@@ -1,73 +1,79 @@
-{{!-- Tela inicial depois do login. Mostra atalhos diferentes para cada perfil
-      (as variáveis admin, podeGerenciar e aluno vêm do middleware sessionControl). --}}
-<div class="mb-4">
-    <h3 class="font-weight-bold">Olá, {{login}}!</h3>
-    <p class="texto-suave">O que você quer fazer hoje?</p>
+{{!-- Home (painel). Os dados vêm do controllerHome.getHome:
+      - dataDeHoje: data por extenso
+      - numeros: lista de { titulo, valor, icone, cor }; muda conforme o perfil
+      - proximasAulas: aulas de hoje em diante, com a turma (include)
+      A navegação fica só no menu lateral; aqui não repetimos os mesmos links. --}}
+
+{{!-- Faixa de boas-vindas --}}
+<div class="boas-vindas">
+    <div>
+        <p class="boas-vindas-data"><i class="bi bi-calendar3"></i> {{dataDeHoje}}</p>
+        <h2>Olá, {{login}}!</h2>
+        {{#if aluno}}
+        <p>Confira suas próximas aulas e continue estudando.</p>
+        <a href="/minhasTurmas" class="btn btn-light"><i class="bi bi-mortarboard"></i> Ir para as minhas turmas</a>
+        {{else}}
+        <p>Veja como estão suas turmas e o que vem pela frente.</p>
+        {{!-- Ações rápidas: levam direto aos formulários de cadastro (o menu leva às listas) --}}
+        <div class="acoes-rapidas">
+            <a href="/aulaCreate" class="btn btn-light"><i class="bi bi-plus-lg"></i> Nova aula</a>
+            <a href="/materialCreate" class="btn btn-outline-light"><i class="bi bi-plus-lg"></i> Novo material</a>
+            <a href="/matriculaCreate" class="btn btn-outline-light"><i class="bi bi-plus-lg"></i> Nova matrícula</a>
+        </div>
+        {{/if}}
+    </div>
+    <img src="/img/hero.svg" alt="" class="boas-vindas-imagem d-none d-lg-block">
 </div>
 
+{{#if erro}}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{erro}}</div>
+{{/if}}
+
+{{!-- Avisos de remarcação que o aluno ainda não respondeu (só o aluno recebe "avisos" do controller) --}}
+{{#each avisos}}
+<div class="aviso-aluno aviso-home">
+    <div><i class="bi bi-megaphone"></i> <strong>{{titulo}}</strong> ({{turma.nome}}) foi remarcada de <s>{{de}}</s> para <strong>{{para}}</strong>.</div>
+    <a href="/minhasTurmas/{{turma.id}}" class="btn btn-sm btn-primary">Responder</a>
+</div>
+{{/each}}
+
+{{!-- Números: um bloco para cada item de "numeros" --}}
 <div class="row">
-    {{#if admin}}
-    <div class="col-md-6 col-lg-4 mb-4">
-        <a href="/usuarioList" class="card card-atalho h-100">
+    {{#each numeros}}
+    <div class="col-sm-6 col-xl mb-4">
+        <div class="card numero">
             <div class="card-body">
-                <h5 class="card-title">Usuários</h5>
-                <p class="card-text texto-suave">Cadastre administradores, professoras e alunos.</p>
+                <i class="bi {{icone}} icone-redondo {{cor}}"></i>
+                <div>
+                    <div class="numero-valor">{{valor}}</div>
+                    <div class="texto-suave">{{titulo}}</div>
+                </div>
             </div>
-        </a>
+        </div>
     </div>
-    {{/if}}
-    {{#if podeGerenciar}}
-    <div class="col-md-6 col-lg-4 mb-4">
-        <a href="/turmaList" class="card card-atalho h-100">
-            <div class="card-body">
-                <h5 class="card-title">Turmas</h5>
-                <p class="card-text texto-suave">Organize as turmas e defina a professora de cada uma.</p>
+    {{/each}}
+</div>
+
+{{!-- Próximas aulas --}}
+<div class="card">
+    <div class="card-body">
+        <h5 class="titulo-secao"><i class="bi bi-calendar-event"></i> Próximas aulas</h5>
+        {{#each proximasAulas}}
+        {{!-- O aluno vai para a página da turma; quem gerencia vai para a edição da aula.
+              ../aluno: "subir um nível" para ler a variável aluno de fora do #each. --}}
+        <a href="{{#if ../aluno}}/minhasTurmas/{{turma.id}}{{else}}/aulaUpdate/{{id}}{{/if}}" class="aula-linha">
+            <div class="folhinha"><span>{{mes}}</span><strong>{{dia}}</strong></div>
+            <div class="flex-grow-1">
+                <div class="font-weight-bold">{{titulo}}</div>
+                <small class="texto-suave"><i class="bi bi-easel"></i> {{turma.nome}}</small>
             </div>
+            <i class="bi bi-chevron-right texto-suave"></i>
         </a>
+        {{else}}
+        <div class="vazio">
+            <img src="/img/vazio.svg" alt="">
+            <p>Nenhuma aula marcada daqui para frente.</p>
+        </div>
+        {{/each}}
     </div>
-    <div class="col-md-6 col-lg-4 mb-4">
-        <a href="/aulaList" class="card card-atalho h-100">
-            <div class="card-body">
-                <h5 class="card-title">Aulas</h5>
-                <p class="card-text texto-suave">Publique as aulas de cada turma, com data e descrição.</p>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-6 col-lg-4 mb-4">
-        <a href="/materialList" class="card card-atalho h-100">
-            <div class="card-body">
-                <h5 class="card-title">Materiais</h5>
-                <p class="card-text texto-suave">Adicione links de PDF e vídeo às aulas.</p>
-            </div>
-        </a>
-    </div>
-    <div class="col-md-6 col-lg-4 mb-4">
-        <a href="/matriculaList" class="card card-atalho h-100">
-            <div class="card-body">
-                <h5 class="card-title">Matrículas</h5>
-                <p class="card-text texto-suave">Coloque os alunos nas turmas.</p>
-            </div>
-        </a>
-    </div>
-    {{/if}}
-    {{#if aluno}}
-    <div class="col-md-6 col-lg-4 mb-4">
-        <a href="/minhasTurmas" class="card card-atalho h-100">
-            <div class="card-body">
-                <h5 class="card-title">Minhas turmas</h5>
-                <p class="card-text texto-suave">Veja suas turmas, as aulas e os materiais de estudo.</p>
-            </div>
-        </a>
-    </div>
-    {{/if}}
-    {{#if admin}}
-    <div class="col-md-6 col-lg-4 mb-4">
-        <a href="/minhasTurmas" class="card card-atalho h-100">
-            <div class="card-body">
-                <h5 class="card-title">Visão do aluno</h5>
-                <p class="card-text texto-suave">Veja todas as turmas, aulas e materiais como o aluno vê.</p>
-            </div>
-        </a>
-    </div>
-    {{/if}}
 </div>

@@ -3,103 +3,312 @@
 :root {
     --cor-primaria: #4f46e5;       /* índigo: botões e destaques */
     --cor-primaria-escura: #3730a3;
-    --cor-fundo: #f4f5fb;          /* cinza bem claro do fundo da página */
+    --cor-primaria-clara: #e0e7ff;
+    --cor-fundo: #f5f6fb;          /* cinza bem claro do fundo da página */
+    --cor-texto: #1f2937;
     --cor-texto-suave: #6b7280;
+    --cor-borda: #e5e7eb;
+    --largura-menu: 250px;
+    --sombra: 0 1px 3px rgba(17, 24, 39, .06), 0 6px 16px rgba(17, 24, 39, .05);
 }
+
+html { scroll-behavior: smooth; } /* âncoras (#recursos) rolam suavemente */
 
 body {
     background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
     min-height: 100vh;
 }
 
 /* Links comuns na cor do sistema (o Bootstrap usa azul por padrão) */
 a { color: var(--cor-primaria); }
 a:hover { color: var(--cor-primaria-escura); }
+.texto-suave { color: var(--cor-texto-suave); }
+.bi { vertical-align: -.125em; } /* alinha os ícones com o texto */
 
-/* ===== Barra de navegação ===== */
-.navbar-sistema {
-    background: linear-gradient(90deg, var(--cor-primaria-escura), var(--cor-primaria));
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+/* ================================================================
+   MENU LATERAL (layout main)
+   ================================================================ */
+.menu-lateral {
+    position: fixed;          /* fica parado enquanto a página rola */
+    top: 0; left: 0; bottom: 0;
+    width: var(--largura-menu);
+    background: #fff;
+    border-right: 1px solid var(--cor-borda);
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1rem;
+    z-index: 1040;
+    transition: transform .25s;
 }
-.navbar-sistema .navbar-brand { font-weight: 700; letter-spacing: .3px; }
-.navbar-sistema .nav-link { color: rgba(255, 255, 255, .85) !important; }
-.navbar-sistema .nav-link:hover { color: #fff !important; }
-.usuario-logado { color: #fff; font-size: .9rem; }
+.menu-marca {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--cor-texto);
+    padding: 0 .5rem 1.25rem;
+}
+.menu-marca:hover { text-decoration: none; color: var(--cor-texto); }
 
-/* ===== Cabeçalho de cada página (título + botão de ação) ===== */
+.menu-itens { flex: 1; overflow-y: auto; }
+.menu-titulo {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #9ca3af;
+    font-weight: 600;
+    margin: 1.25rem .75rem .4rem;
+}
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .75rem;
+    border-radius: .6rem;
+    color: #4b5563;
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+.menu-item .bi { font-size: 1.1rem; }
+.menu-item:hover { background: var(--cor-fundo); color: var(--cor-primaria); text-decoration: none; }
+/* .ativo é colocada pelo public/js/menu.js no item da página aberta */
+.menu-item.ativo { background: var(--cor-primaria-clara); color: var(--cor-primaria-escura); font-weight: 600; }
+
+.menu-usuario {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    border-top: 1px solid var(--cor-borda);
+    padding-top: 1rem;
+}
+.avatar {
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--cor-primaria-clara);
+    color: var(--cor-primaria);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+}
+.menu-usuario-dados { flex: 1; min-width: 0; }
+.menu-usuario-nome {
+    font-weight: 600;
+    font-size: .9rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; /* nome grande vira "..." */
+}
+.botao-sair { color: var(--cor-texto-suave); font-size: 1.3rem; }
+.botao-sair:hover { color: #dc2626; }
+
+.area-principal { margin-left: var(--largura-menu); min-height: 100vh; }
+.conteudo { padding: 2rem 2.5rem; max-width: 1200px; }
+
+/* Barra superior e fundo escuro: só no celular */
+.barra-celular, .menu-fundo { display: none; }
+
+/* Telas menores que 992px: o menu sai da tela e só aparece ao tocar no botão ☰ */
+@media (max-width: 991.98px) {
+    .menu-lateral { transform: translateX(-100%); }
+    .menu-lateral.aberto { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, .2); }
+    .menu-fundo.aberto { display: block; position: fixed; inset: 0; background: rgba(17, 24, 39, .4); z-index: 1030; }
+    .area-principal { margin-left: 0; }
+    .barra-celular {
+        display: flex; align-items: center; gap: .25rem;
+        background: #fff;
+        border-bottom: 1px solid var(--cor-borda);
+        padding: .5rem 1rem;
+        position: sticky; top: 0; z-index: 1020;
+    }
+    .barra-celular .menu-marca { padding: 0; font-size: 1.1rem; }
+    .botao-menu { font-size: 1.6rem; color: var(--cor-texto); padding: 0 .5rem 0 0; }
+    .conteudo { padding: 1.25rem 1rem; }
+}
+
+/* ================================================================
+   PEÇAS COMUNS
+   ================================================================ */
+/* Cabeçalho de cada página (título + botão de ação) */
 .cabecalho-pagina {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
 }
-.cabecalho-pagina h3 { margin: 0; font-weight: 600; }
+.cabecalho-pagina h3 { margin: 0; font-weight: 700; }
+.cabecalho-pagina h3 .bi { color: var(--cor-primaria); margin-right: .25rem; }
 
-/* ===== Cartões (cards) ===== */
+.link-voltar { display: inline-block; color: var(--cor-texto-suave); font-size: .9rem; margin-bottom: .75rem; }
+.link-voltar:hover { color: var(--cor-primaria); text-decoration: none; }
+
+/* Cartões (cards) */
 .card {
-    border: none;
-    border-radius: .75rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 4px 12px rgba(0, 0, 0, .04);
+    border: 1px solid var(--cor-borda);
+    border-radius: .9rem;
+    box-shadow: var(--sombra);
 }
-.card-formulario { max-width: 560px; }
+.card-formulario { max-width: 600px; }
+.card-formulario .card-body { padding: 1.75rem; }
 
-/* Cartões de atalho da Home e das turmas do aluno: sobem um pouco ao passar o mouse */
-.card-atalho {
-    transition: transform .15s, box-shadow .15s;
-    color: inherit;
-}
+/* Cartões clicáveis: sobem um pouco ao passar o mouse */
+.card-atalho { transition: transform .15s, box-shadow .15s; color: inherit; }
 .card-atalho:hover {
     transform: translateY(-3px);
-    box-shadow: 0 6px 18px rgba(79, 70, 229, .18);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, .15);
     text-decoration: none;
     color: inherit;
 }
-.card-atalho .card-title { color: var(--cor-primaria); font-weight: 600; }
+.card-atalho .card-title { font-weight: 700; }
 
-/* ===== Tabelas ===== */
+/* Ícone dentro de um círculo colorido (cards de número, recursos da landing...) */
+.icone-redondo {
+    width: 48px; height: 48px;
+    flex-shrink: 0;
+    border-radius: .8rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+}
+.icone-redondo.grande { width: 64px; height: 64px; font-size: 1.9rem; border-radius: 1rem; }
+.indigo { background: #e0e7ff; color: #4338ca; }
+.verde { background: #dcfce7; color: #15803d; }
+.laranja { background: #fef3c7; color: #b45309; }
+.rosa { background: #fce7f3; color: #be185d; }
+
+/* Lista vazia: ilustração + texto */
+.vazio { text-align: center; padding: 2rem 1rem; color: var(--cor-texto-suave); }
+.vazio img { width: 180px; max-width: 70%; margin-bottom: 1rem; }
+.vazio p { margin: 0; }
+.icone-vazio { display: block; font-size: 2rem; color: #c7d2fe; margin-bottom: .25rem; }
+
+/* Tabelas */
 .table thead th {
     border-top: none;
+    border-bottom: 1px solid var(--cor-borda);
     color: var(--cor-texto-suave);
-    font-size: .8rem;
+    font-size: .75rem;
     text-transform: uppercase;
-    letter-spacing: .5px;
+    letter-spacing: .05em;
+    background: #fafafa;
 }
-.table td, .table th { vertical-align: middle; }
+.table td, .table th { vertical-align: middle; padding: .9rem 1.25rem; }
+.table-hover tbody tr:hover { background: #f9fafb; }
 .coluna-acoes { white-space: nowrap; text-align: right; }
 
-/* ===== Botões na cor do sistema ===== */
+/* Formulários */
+.form-control { border-radius: .55rem; border-color: #d1d5db; }
+.form-control:focus { border-color: #a5b4fc; box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .15); }
+label { font-weight: 600; font-size: .9rem; }
+.input-group-text { background: #f9fafb; border-color: #d1d5db; color: var(--cor-texto-suave); }
+
+/* Botões na cor do sistema */
+.btn { border-radius: .55rem; font-weight: 500; }
 .btn-primary { background: var(--cor-primaria); border-color: var(--cor-primaria); }
-.btn-primary:hover { background: var(--cor-primaria-escura); border-color: var(--cor-primaria-escura); }
+.btn-primary:hover, .btn-primary:focus { background: var(--cor-primaria-escura); border-color: var(--cor-primaria-escura); }
 .btn-outline-primary { color: var(--cor-primaria); border-color: var(--cor-primaria); }
 .btn-outline-primary:hover { background: var(--cor-primaria); border-color: var(--cor-primaria); }
 
-/* ===== Etiquetas (badges) de perfil e tipo de material ===== */
+/* Etiquetas (badges) de perfil e tipo de material */
+.badge { font-weight: 600; padding: .4em .7em; border-radius: .4rem; }
 .badge-admin { background: #fee2e2; color: #991b1b; }
 .badge-professora { background: #e0e7ff; color: #3730a3; }
 .badge-aluno { background: #dcfce7; color: #166534; }
 .badge-pdf { background: #fee2e2; color: #991b1b; }
 .badge-video { background: #fef3c7; color: #92400e; }
-.badge { font-weight: 600; padding: .4em .7em; }
 
-/* ===== Tela de login ===== */
-.pagina-login {
-    min-height: 100vh;
+/* ================================================================
+   HOME (painel)
+   ================================================================ */
+.boas-vindas {
     display: flex;
     align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, var(--cor-primaria-escura), var(--cor-primaria) 60%, #818cf8);
+    justify-content: space-between;
+    background: linear-gradient(120deg, var(--cor-primaria-escura), var(--cor-primaria) 55%, #818cf8);
+    color: #fff;
+    border-radius: 1.1rem;
+    padding: 2rem 2.25rem;
+    margin-bottom: 1.75rem;
+    overflow: hidden;
 }
-.card-login { width: 100%; max-width: 400px; }
-.logo-login {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--cor-primaria);
-}
+.boas-vindas h2 { font-weight: 700; margin-bottom: .35rem; }
+.boas-vindas p { opacity: .9; }
+.boas-vindas-data { font-size: .85rem; margin-bottom: .5rem; }
+.boas-vindas-imagem { width: 260px; margin: -1rem -1rem -2.5rem 1rem; }
+.acoes-rapidas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.boas-vindas .btn-light { color: var(--cor-primaria-escura); font-weight: 600; }
 
-/* ===== Área do aluno: lista de aulas ===== */
+.numero .card-body { display: flex; align-items: center; gap: 1rem; }
+.numero-valor { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+
+.titulo-secao { font-weight: 700; margin-bottom: 1rem; }
+.titulo-secao .bi { color: var(--cor-primaria); }
+
+/* Uma linha da lista de próximas aulas */
+.aula-linha {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .75rem;
+    border-radius: .7rem;
+    color: inherit;
+}
+.aula-linha + .aula-linha { border-top: 1px solid #f3f4f6; }
+.aula-linha:hover { background: var(--cor-fundo); text-decoration: none; color: inherit; }
+/* "Folhinha" de calendário com o mês e o dia */
+.folhinha {
+    width: 52px;
+    flex-shrink: 0;
+    text-align: center;
+    border-radius: .6rem;
+    overflow: hidden;
+    border: 1px solid var(--cor-primaria-clara);
+}
+.folhinha span { display: block; background: var(--cor-primaria); color: #fff; font-size: .7rem; text-transform: uppercase; font-weight: 600; padding: 2px 0; }
+.folhinha strong { display: block; font-size: 1.25rem; padding: 2px 0; color: var(--cor-primaria-escura); }
+
+/* ================================================================
+   ÁREA DO ALUNO
+   ================================================================ */
+.card-turma { overflow: hidden; }
+.card-turma-faixa {
+    height: 84px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    color: #fff;
+    background: linear-gradient(120deg, #4f46e5, #818cf8);
+}
+/* nth-child(4n+2): 2º, 6º, 10º card... Cada card ganha uma cor, em ciclo de 4 */
+.row > div:nth-child(4n+2) .card-turma-faixa { background: linear-gradient(120deg, #16a34a, #4ade80); }
+.row > div:nth-child(4n+3) .card-turma-faixa { background: linear-gradient(120deg, #d97706, #fbbf24); }
+.row > div:nth-child(4n+4) .card-turma-faixa { background: linear-gradient(120deg, #db2777, #f472b6); }
+.link-seta { color: var(--cor-primaria); font-weight: 600; font-size: .9rem; }
+
+.cabecalho-turma { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1.75rem; }
+
+/* Linha do tempo das aulas: uma linha vertical à esquerda ligando os cards */
+.linha-do-tempo { position: relative; padding-left: 1.75rem; }
+.linha-do-tempo::before {
+    content: "";
+    position: absolute;
+    left: .45rem; top: .5rem; bottom: .5rem;
+    width: 2px;
+    background: var(--cor-primaria-clara);
+}
+.aula-item { position: relative; }
+.aula-item::before {  /* bolinha na linha do tempo */
+    content: "";
+    position: absolute;
+    left: -1.65rem; top: 1.4rem;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--cor-primaria);
+}
 .aula-data {
     display: inline-block;
-    background: #e0e7ff;
+    background: var(--cor-primaria-clara);
     color: var(--cor-primaria-escura);
     border-radius: .5rem;
     padding: .15rem .6rem;
@@ -107,4 +316,157 @@ a:hover { color: var(--cor-primaria-escura); }
     font-weight: 600;
     margin-right: .5rem;
 }
-.texto-suave { color: var(--cor-texto-suave); }
+/* Botão de cada material */
+.material {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: .6rem;
+    padding: .45rem .75rem;
+    margin: 0 .5rem .5rem 0;
+    color: var(--cor-texto);
+    font-weight: 500;
+}
+.material:hover { border-color: #a5b4fc; background: #f8f9ff; text-decoration: none; color: var(--cor-texto); }
+.material .bi { font-size: 1.15rem; }
+.material-pdf .bi { color: #dc2626; }
+.material-video .bi { color: #d97706; }
+/* Mostra só o ícone do tipo do material (os dois estão no HTML) */
+.material-pdf .so-video, .material-video .so-pdf { display: none; }
+
+/* ===== Avisos de remarcação ===== */
+.avisos { margin-bottom: 1.5rem; }
+.aviso-card { border-left: 4px solid #f59e0b; }
+.aviso-datas { margin: .6rem 0 .75rem; }
+.aviso-datas s { color: var(--cor-texto-suave); }
+.aviso-grupo { margin-bottom: .4rem; }
+.resposta { font-size: .8rem; font-weight: 600; margin-right: .35rem; }
+.resposta.confirmou { color: #15803d; }
+.resposta.recusou { color: #b91c1c; }
+.resposta.pendente { color: #b45309; }
+.nome-aluno { display: inline-block; background: var(--cor-fundo); border-radius: 1rem; padding: .1rem .6rem; font-size: .8rem; margin: 0 .25rem .25rem 0; }
+.badge-remarcada { background: #fef3c7; color: #92400e; }
+/* Aviso visto pelo aluno (na turma e na home) */
+.aviso-aluno { background: #fffbeb; border: 1px solid #fde68a; border-radius: .7rem; padding: .75rem 1rem; margin: .5rem 0 1rem; color: #78350f; }
+.aviso-aluno .bi-megaphone { color: #d97706; }
+.aviso-home { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+/* Página 403 */
+.codigo-erro { color: var(--cor-primaria); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; margin-bottom: .25rem; }
+
+/* ================================================================
+   LANDING PAGE + LOGIN (layout noMenu)
+   ================================================================ */
+.landing { display: flex; min-height: 100vh; background: #fff; }
+.landing-conteudo { flex: 1; min-width: 0; padding: 0 3rem; }
+
+.landing-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+}
+.landing-topo .menu-marca { padding: 0; }
+.landing-links a { color: #4b5563; font-weight: 500; margin-left: 1.5rem; }
+.landing-links a:hover { color: var(--cor-primaria); text-decoration: none; }
+
+.landing-hero { padding: 2.5rem 0 3.5rem; }
+.landing-hero h1 { font-size: 2.6rem; font-weight: 800; line-height: 1.15; margin: 1rem 0; letter-spacing: -.02em; }
+.destaque { color: var(--cor-primaria); }
+.etiqueta {
+    display: inline-block;
+    background: var(--cor-primaria-clara);
+    color: var(--cor-primaria-escura);
+    border-radius: 2rem;
+    padding: .35rem .9rem;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.landing-secao { padding: 3rem 0; border-top: 1px solid #f3f4f6; }
+.landing-secao h2 { font-weight: 800; letter-spacing: -.01em; }
+
+.recurso {
+    height: 100%;
+    border: 1px solid var(--cor-borda);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    transition: box-shadow .15s, transform .15s;
+}
+.recurso:hover { box-shadow: var(--sombra); transform: translateY(-2px); }
+.recurso h5 { font-weight: 700; margin: 1rem 0 .4rem; }
+.recurso p { color: var(--cor-texto-suave); margin: 0; }
+
+.passo { position: relative; padding: 1.5rem; background: var(--cor-fundo); border-radius: 1rem; height: 100%; }
+.passo-numero {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--cor-primaria);
+    color: #fff;
+    font-weight: 700;
+    margin-bottom: .75rem;
+}
+.passo h5 { font-weight: 700; }
+.passo p { color: var(--cor-texto-suave); margin: 0; }
+
+.perfil-card { border: 1px solid var(--cor-borda); border-radius: 1rem; padding: 1.5rem; height: 100%; }
+.perfil-topo {
+    width: 56px; height: 56px;
+    border-radius: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+}
+.perfil-topo.admin { background: #fee2e2; color: #b91c1c; }
+.perfil-topo.professora { background: #e0e7ff; color: #4338ca; }
+.perfil-topo.aluno { background: #dcfce7; color: #15803d; }
+.perfil-card h5 { font-weight: 700; }
+.perfil-card ul { list-style: none; padding: 0; margin: 0; color: #4b5563; }
+.perfil-card li { padding: .25rem 0; }
+.perfil-card li .bi { color: #22c55e; margin-right: .35rem; }
+
+.faixa-tecnologia {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    background: linear-gradient(120deg, #1e1b4b, var(--cor-primaria-escura));
+    color: #fff;
+    border-radius: 1.25rem;
+    padding: 2.5rem;
+}
+.faixa-tecnologia p { opacity: .85; max-width: 520px; }
+.tecnologias { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tecnologias span { background: rgba(255, 255, 255, .12); border-radius: 2rem; padding: .3rem .8rem; font-size: .85rem; }
+.faixa-tecnologia .btn-light { color: var(--cor-primaria-escura); font-weight: 600; }
+
+.landing-rodape { text-align: center; color: #9ca3af; font-size: .85rem; padding: 2rem 0; }
+
+/* Painel de login: fica fixo na lateral direita enquanto a landing page rola */
+.landing-login {
+    width: 420px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    background: var(--cor-fundo);
+    border-left: 1px solid var(--cor-borda);
+    padding: 2.5rem;
+}
+.login-caixa { width: 100%; }
+.login-caixa h3 { font-weight: 800; }
+.login-aviso { margin-top: 1.5rem; font-size: .85rem; color: var(--cor-texto-suave); }
+
+/* Celular e tablet: a landing ocupa a tela toda e o login vai para o fim da página */
+@media (max-width: 991.98px) {
+    .landing { flex-direction: column; }
+    .landing-conteudo { padding: 0 1.25rem; }
+    .landing-links { display: none; }
+    .landing-hero h1 { font-size: 2rem; }
+    .landing-login { width: 100%; height: auto; position: static; border-left: none; border-top: 1px solid var(--cor-borda); }
+}

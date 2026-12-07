@@ -1,23 +1,189 @@
-{{!-- Tela de login. O formulário envia (POST) email e senha para /login -> controllerUsuario.postLogin. --}}
-<div class="card card-login mx-3">
-    <div class="card-body p-4 p-md-5">
-        <div class="text-center mb-4">
-            <div class="logo-login">Aulas de Inglês</div>
-            <p class="texto-suave mb-0">Entre com seu email e senha</p>
-        </div>
-        {{#if erro}}
-        <div class="alert alert-danger">{{erro}}</div>
-        {{/if}}
-        <form action="/login" method="post">
-            <div class="form-group">
-                <label for="inputEmail">Email</label>
-                <input type="email" class="form-control" id="inputEmail" name="email" placeholder="seu@email.com" required autofocus>
+{{!-- Página inicial (GET /): landing page que apresenta o TeachFlow, com o login fixo na lateral.
+      O formulário envia (POST) email e senha para /login -> controllerUsuario.postLogin.
+      Se o login falhar, o controller renderiza esta mesma página com {{erro}}.
+      Os links do topo (#recursos, #como-funciona...) são âncoras: rolam até a seção com aquele id na mesma página. --}}
+<div class="landing">
+
+    <div class="landing-conteudo">
+        {{!-- ===== Topo ===== --}}
+        <header class="landing-topo">
+            <a href="/" class="menu-marca"><img src="/img/logo.svg" alt="" width="36" height="36"> TeachFlow</a>
+            <nav class="landing-links">
+                <a href="#recursos">Recursos</a>
+                <a href="#como-funciona">Como funciona</a>
+                <a href="#perfis">Perfis</a>
+                <a href="#tecnologia">Tecnologia</a>
+            </nav>
+            {{!-- No celular o login fica no fim da página; este botão leva até ele --}}
+            <a href="#login" class="btn btn-primary btn-sm d-lg-none">Entrar</a>
+        </header>
+
+        {{!-- ===== Destaque (hero) ===== --}}
+        <section class="landing-hero">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <span class="etiqueta"><i class="bi bi-stars"></i> Plataforma de aulas de inglês</span>
+                    <h1>Suas aulas de inglês organizadas em <span class="destaque">um só lugar</span>.</h1>
+                    <p class="lead texto-suave">A professora organiza turmas, publica aulas e compartilha materiais.
+                        Os alunos acessam tudo o que precisam para estudar, de qualquer lugar.</p>
+                    <div class="mt-4">
+                        <a href="#recursos" class="btn btn-primary btn-lg mr-2">Conheça os recursos</a>
+                        <a href="#como-funciona" class="btn btn-link btn-lg">Como funciona <i class="bi bi-arrow-down"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-6 mt-4 mt-md-0">
+                    <img src="/img/hero.svg" alt="Notebook mostrando uma aula, com balões de conversa em inglês" class="img-fluid">
+                </div>
             </div>
-            <div class="form-group">
-                <label for="inputSenha">Senha</label>
-                <input type="password" class="form-control" id="inputSenha" name="senha" required>
+        </section>
+
+        {{!-- ===== Recursos ===== --}}
+        <section class="landing-secao" id="recursos">
+            <h2>Tudo o que uma turma de inglês precisa</h2>
+            <p class="texto-suave mb-4">Cada parte do sistema corresponde a uma etapa do dia a dia da professora.</p>
+            <div class="row">
+                <div class="col-sm-6 col-xl-4 mb-4">
+                    <div class="recurso"><i class="bi bi-easel icone-redondo indigo"></i>
+                        <h5>Turmas</h5><p>Crie turmas por nível ou horário e defina a professora responsável.</p></div>
+                </div>
+                <div class="col-sm-6 col-xl-4 mb-4">
+                    <div class="recurso"><i class="bi bi-journal-text icone-redondo verde"></i>
+                        <h5>Aulas</h5><p>Publique as aulas de cada turma com data e descrição do conteúdo.</p></div>
+                </div>
+                <div class="col-sm-6 col-xl-4 mb-4">
+                    <div class="recurso"><i class="bi bi-collection-play icone-redondo laranja"></i>
+                        <h5>Materiais</h5><p>Anexe links de PDF e de vídeo a cada aula para os alunos estudarem.</p></div>
+                </div>
+                <div class="col-sm-6 col-xl-4 mb-4">
+                    <div class="recurso"><i class="bi bi-person-check icone-redondo rosa"></i>
+                        <h5>Matrículas</h5><p>Coloque cada aluno nas turmas certas. Um aluno pode estar em várias turmas.</p></div>
+                </div>
+                <div class="col-sm-6 col-xl-4 mb-4">
+                    <div class="recurso"><i class="bi bi-mortarboard icone-redondo indigo"></i>
+                        <h5>Área do aluno</h5><p>O aluno vê só as turmas em que está matriculado, com aulas e materiais.</p></div>
+                </div>
+                <div class="col-sm-6 col-xl-4 mb-4">
+                    <div class="recurso"><i class="bi bi-shield-lock icone-redondo verde"></i>
+                        <h5>Segurança</h5><p>Senhas guardadas com criptografia e permissões conferidas em cada página.</p></div>
+                </div>
             </div>
-            <button type="submit" class="btn btn-primary btn-block mt-4">Entrar</button>
-        </form>
+        </section>
+
+        {{!-- ===== Como funciona ===== --}}
+        <section class="landing-secao" id="como-funciona">
+            <h2>Como funciona</h2>
+            <p class="texto-suave mb-4">Do cadastro da turma até o aluno estudando, em três passos.</p>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="passo"><span class="passo-numero">1</span>
+                        <h5>Organize as turmas</h5><p>A professora cria as turmas e matricula os alunos em cada uma.</p></div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="passo"><span class="passo-numero">2</span>
+                        <h5>Publique as aulas</h5><p>Cada aula ganha data, descrição e materiais em PDF ou vídeo.</p></div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="passo"><span class="passo-numero">3</span>
+                        <h5>O aluno estuda</h5><p>O aluno entra com seu login e encontra as aulas das suas turmas.</p></div>
+                </div>
+            </div>
+        </section>
+
+        {{!-- ===== Perfis ===== --}}
+        <section class="landing-secao" id="perfis">
+            <h2>Um acesso para cada pessoa</h2>
+            <p class="texto-suave mb-4">Cada perfil vê só o que faz sentido para ele.</p>
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="perfil-card">
+                        <div class="perfil-topo admin"><i class="bi bi-gear"></i></div>
+                        <h5>Administrador</h5>
+                        <ul>
+                            <li><i class="bi bi-check2"></i> Cadastra professoras e alunos</li>
+                            <li><i class="bi bi-check2"></i> Gerencia todo o sistema</li>
+                            <li><i class="bi bi-check2"></i> Vê o sistema como o aluno vê</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="perfil-card">
+                        <div class="perfil-topo professora"><i class="bi bi-person-video3"></i></div>
+                        <h5>Professora</h5>
+                        <ul>
+                            <li><i class="bi bi-check2"></i> Cria turmas e aulas</li>
+                            <li><i class="bi bi-check2"></i> Publica materiais</li>
+                            <li><i class="bi bi-check2"></i> Faz as matrículas</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="perfil-card">
+                        <div class="perfil-topo aluno"><i class="bi bi-mortarboard"></i></div>
+                        <h5>Aluno</h5>
+                        <ul>
+                            <li><i class="bi bi-check2"></i> Vê as suas turmas</li>
+                            <li><i class="bi bi-check2"></i> Acompanha as aulas</li>
+                            <li><i class="bi bi-check2"></i> Abre PDFs e vídeos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{!-- ===== Tecnologia ===== --}}
+        <section class="landing-secao" id="tecnologia">
+            <div class="faixa-tecnologia">
+                <div>
+                    <h2>Por dentro do projeto</h2>
+                    <p>Projeto acadêmico de Programação para Web 2 (2026): um sistema web MVC e uma API REST
+                        documentada, usando o mesmo banco de dados.</p>
+                    <div class="tecnologias">
+                        <span><i class="bi bi-hexagon"></i> Node.js</span>
+                        <span><i class="bi bi-lightning-charge"></i> Express</span>
+                        <span><i class="bi bi-braces"></i> Handlebars</span>
+                        <span><i class="bi bi-database"></i> PostgreSQL</span>
+                        <span><i class="bi bi-diagram-3"></i> Sequelize</span>
+                        <span><i class="bi bi-key"></i> JWT</span>
+                    </div>
+                </div>
+                <a href="/api-docs" class="btn btn-light btn-lg"><i class="bi bi-code-slash"></i> Ver a documentação da API</a>
+            </div>
+        </section>
+
+        <footer class="landing-rodape">TeachFlow · Programação para Web 2 · 2026</footer>
     </div>
+
+    {{!-- ===== Login (lateral) ===== --}}
+    <aside class="landing-login" id="login">
+        <div class="login-caixa">
+            <img src="/img/logo.svg" alt="" width="56" height="56" class="mb-3">
+            <h3>Bem-vindo de volta!</h3>
+            <p class="texto-suave">Entre com seu email e senha para acessar suas turmas.</p>
+
+            {{#if erro}}
+            <div class="alert alert-danger"><i class="bi bi-exclamation-circle"></i> {{erro}}</div>
+            {{/if}}
+
+            <form action="/login" method="post">
+                <div class="form-group">
+                    <label for="inputEmail">Email</label>
+                    {{!-- input-group: junta o ícone e o campo em uma peça só --}}
+                    <div class="input-group">
+                        <div class="input-group-prepend"><span class="input-group-text"><i class="bi bi-envelope"></i></span></div>
+                        <input type="email" class="form-control" id="inputEmail" name="email" placeholder="seu@email.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inputSenha">Senha</label>
+                    <div class="input-group">
+                        <div class="input-group-prepend"><span class="input-group-text"><i class="bi bi-lock"></i></span></div>
+                        <input type="password" class="form-control" id="inputSenha" name="senha" placeholder="Sua senha" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-4">Entrar <i class="bi bi-arrow-right"></i></button>
+            </form>
+
+            <p class="login-aviso"><i class="bi bi-info-circle"></i> Ainda não tem acesso? Peça seu cadastro à sua professora.</p>
+        </div>
+    </aside>
 </div>

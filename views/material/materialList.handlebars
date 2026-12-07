@@ -1,7 +1,7 @@
 {{!-- Lista de materiais. Cada material vem com aula e turma (include aninhado no controller). --}}
 <div class="cabecalho-pagina">
-    <h3>Materiais</h3>
-    <a href="/materialCreate" class="btn btn-primary">+ Novo material</a>
+    <h3><i class="bi bi-collection-play"></i> Materiais</h3>
+    <a href="/materialCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo material</a>
 </div>
 <div class="card">
     <div class="table-responsive">
@@ -25,12 +25,12 @@
                     <td class="texto-suave">{{aula.turma.nome}}</td>
                     <td class="coluna-acoes">
                         <a href="{{url}}" target="_blank" rel="noopener" class="btn btn-sm btn-light">Abrir</a>
-                        <a href="/materialUpdate/{{id}}" class="btn btn-sm btn-outline-primary">Editar</a>
-                        <a href="/materialDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir este material?')">Excluir</a>
+                        <a href="/materialUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+                        <a href="/materialDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir este material?')"><i class="bi bi-trash"></i> Excluir</a>
                     </td>
                 </tr>
                 {{else}}
-                <tr><td colspan="5" class="text-center texto-suave py-4">Nenhum material cadastrado.</td></tr>
+                <tr><td colspan="5" class="text-center texto-suave py-5"><i class="bi bi-inbox icone-vazio"></i>Nenhum material cadastrado.</td></tr>
                 {{/each}}
             </tbody>
         </table>

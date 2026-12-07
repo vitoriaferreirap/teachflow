@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-{{!-- Layout sem menu, usado só na tela de login: res.render('usuario/login', { layout: 'noMenu.handlebars' }) --}}
+{{!-- Layout sem menu, usado só na página inicial (landing page + login): res.render('usuario/login', { layout: 'noMenu.handlebars' }) --}}
 <html lang="pt-br">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sistema de Aulas de Inglês</title>
+    <title>TeachFlow · Aulas de inglês organizadas</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" type="text/css" href="/css/estilo.css">
 </head>
 
 <body>
-    <div class="pagina-login">
-        {{{body}}}
-    </div>
+    {{{body}}}
 </body>
 
 </html>

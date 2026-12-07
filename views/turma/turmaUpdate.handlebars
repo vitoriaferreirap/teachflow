@@ -1,5 +1,6 @@
 {{!-- Editar turma. "professoras" vem do controllerTurma (usuárias com perfil professora). --}}
-<div class="cabecalho-pagina"><h3>Editar turma</h3></div>
+<a href="/turmaList" class="link-voltar"><i class="bi bi-arrow-left"></i> Turmas</a>
+<div class="cabecalho-pagina"><h3><i class="bi bi-easel"></i> Editar turma</h3></div>
 <div class="card card-formulario">
     <div class="card-body">
         {{#if erro}}
@@ -27,7 +28,7 @@
                     {{/each}}
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Salvar</button>
             <a href="/turmaList" class="btn btn-link texto-suave">Cancelar</a>
         </form>
     </div>

@@ -1,5 +1,6 @@
 {{!-- Editar material. "aulas" e "tipos" vêm do controllerMaterial para os <select>. --}}
-<div class="cabecalho-pagina"><h3>Editar material</h3></div>
+<a href="/materialList" class="link-voltar"><i class="bi bi-arrow-left"></i> Materiais</a>
+<div class="cabecalho-pagina"><h3><i class="bi bi-collection-play"></i> Editar material</h3></div>
 <div class="card card-formulario">
     <div class="card-body">
         {{#if erro}}
@@ -37,7 +38,7 @@
                 {{!-- type="url" faz o navegador já conferir se é um link. O model confere de novo (isUrl). --}}
                 <input type="url" class="form-control" id="inputUrl" name="url" value="{{material.url}}" placeholder="https://..." required>
             </div>
-            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Salvar</button>
             <a href="/materialList" class="btn btn-link texto-suave">Cancelar</a>
         </form>
     </div>

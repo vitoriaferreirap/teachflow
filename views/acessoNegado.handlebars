@@ -1,9 +1,10 @@
 {{!-- Mostrada pelos middlewares permitir() e alunoMatriculado quando o usuário não tem permissão (status 403). --}}
-<div class="card mx-auto text-center" style="max-width: 480px;">
+<div class="card mx-auto text-center mt-4" style="max-width: 480px;">
     <div class="card-body p-5">
-        <h1 class="display-4 font-weight-bold texto-suave">403</h1>
-        <h5 class="mb-3">Acesso negado</h5>
+        <img src="/img/acesso-negado.svg" alt="" width="160" class="mb-3">
+        <p class="codigo-erro">Erro 403</p>
+        <h4 class="font-weight-bold mb-2">Acesso negado</h4>
         <p class="texto-suave">Você não tem permissão para acessar esta página.</p>
-        <a href="/home" class="btn btn-primary">Voltar para o início</a>
+        <a href="/home" class="btn btn-primary"><i class="bi bi-arrow-left"></i> Voltar para o painel</a>
     </div>
 </div>

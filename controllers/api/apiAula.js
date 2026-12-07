@@ -45,6 +45,18 @@ module.exports = {
             responderErro(res, err);
         }
     },
+    // DELETE /api/aulas/:id/aviso -> encerra o aviso de remarcação (a aula continua na data nova).
+    // Espelha o controllerAula.postEncerrarAviso.
+    async encerrarAviso(req, res) {
+        try {
+            const aula = await db.Aula.findByPk(req.params.id);
+            if (!aula) return res.status(404).json({ erro: 'Aula não encontrada.' });
+            await aula.update({ data_anterior: null, confirmados: [], recusados: [] });
+            res.status(204).end();
+        } catch (err) {
+            responderErro(res, err);
+        }
+    },
     async excluir(req, res) {
         try {
             // CASCADE: apaga também os materiais da aula.

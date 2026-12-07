@@ -7,6 +7,7 @@ const controllerAula = require('../controllers/controllerAula');
 const controllerMaterial = require('../controllers/controllerMaterial');
 const controllerMatricula = require('../controllers/controllerMatricula');
 const controllerAluno = require('../controllers/controllerAluno');
+const controllerHome = require('../controllers/controllerHome');
 const middlewares = require('../middlewares/middlewares');
 const bcrypt = require('bcrypt');
 
@@ -17,14 +18,35 @@ const route = express.Router();
 // Não apaga dados e não altera tabelas que já existem.
 // Se mudar os campos de um model já criado, use uma vez sync({force: true}), que APAGA e recria
 // todas as tabelas (perde os dados!), e depois volte para sync().
+// As colunas do aviso de remarcação (data_anterior, confirmados, recusados) entraram no model Aula
+// depois que a tabela "aulas" já existia. Como o sync() não altera tabelas existentes, esta função
+// confere as colunas da tabela e adiciona só as que faltam, sem apagar nenhum dado.
+async function adicionarColunasDoAviso() {
+    // getQueryInterface() dá acesso a comandos de estrutura do banco (criar/alterar tabelas e colunas).
+    const qi = db.sequelize.getQueryInterface();
+    // describeTable devolve as colunas que a tabela tem hoje no banco.
+    const colunas = await qi.describeTable('aulas');
+    // addColumn faz um ALTER TABLE aulas ADD COLUMN ...
+    if (!colunas.data_anterior) await qi.addColumn('aulas', 'data_anterior', { type: db.Sequelize.DATEONLY, allowNull: true });
+    if (!colunas.confirmados) await qi.addColumn('aulas', 'confirmados', { type: db.Sequelize.ARRAY(db.Sequelize.INTEGER), allowNull: false, defaultValue: [] });
+    if (!colunas.recusados) await qi.addColumn('aulas', 'recusados', { type: db.Sequelize.ARRAY(db.Sequelize.INTEGER), allowNull: false, defaultValue: [] });
+}
+
 db.sequelize.sync().then(async () => {
+    await adicionarColunasDoAviso();
     // findOrCreate procura um registro com o where; se não existir, cria com where + defaults.
     // Assim o primeiro admin é criado só uma vez, e não a cada vez que o servidor sobe.
-    // Login inicial: admin@admin.com / 1234 
-    await db.Usuario.findOrCreate({
-        where: { email: 'admin@admin.com' },
-        defaults: { nome: 'Administrador', senha: await bcrypt.hash('1234', 10), perfil: 'admin' }
-    });
+    // Login inicial: admin@admin.com com a senha da variável ADMIN_SENHA do .env.
+    // A senha fica no .env (que não vai para o GitHub) e não escrita no código.
+    // Ela só é usada quando o admin ainda não existe; depois, a senha muda pela tela de editar usuário.
+    if (!process.env.ADMIN_SENHA) {
+        console.log('Falta ADMIN_SENHA no .env: o admin inicial não foi criado.');
+    } else {
+        await db.Usuario.findOrCreate({
+            where: { email: 'admin@admin.com' },
+            defaults: { nome: 'Administrador', senha: await bcrypt.hash(process.env.ADMIN_SENHA, 10), perfil: 'admin' }
+        });
+    }
     console.log('Banco sincronizado');
 });
 
@@ -33,17 +55,9 @@ module.exports = route;
 
 //Home
 // route.get(caminho, funcao) responde a requisições GET nesse caminho.
-route.get("/home", function (req, res) {
-
-    // req.session guarda dados do usuário entre uma requisição e outra (sessão do express-session).
-    if (req.session.login) {
-        // res.render('home') desenha a view views/home.handlebars dentro do layout main.
-        res.render('home')
-    }
-    else
-        // res.redirect('/') manda o navegador ir para outra URL (aqui, a tela de login).
-        res.redirect('/');
-});
+// A Home é um painel com números e próximas aulas, buscados no banco pelo controllerHome.
+// Não precisa de permitir(): todo perfil logado vê a Home (o sessionControl já barra quem não logou).
+route.get("/home", controllerHome.getHome);
 
 //Controller Usuario
 route.get("/", controllerUsuario.getLogin);
@@ -76,6 +90,8 @@ route.get("/aulaList", middlewares.permitir('admin', 'professora'), controllerAu
 route.get("/aulaUpdate/:id", middlewares.permitir('admin', 'professora'), controllerAula.getUpdate);
 route.post("/aulaUpdate", middlewares.permitir('admin', 'professora'), controllerAula.postUpdate);
 route.get("/aulaDelete/:id", middlewares.permitir('admin', 'professora'), controllerAula.getDelete);
+// Encerrar o aviso de remarcação de uma aula (a aula continua na data nova).
+route.post("/aulaAvisoEncerrar/:id", middlewares.permitir('admin', 'professora'), controllerAula.postEncerrarAviso);
 
 //Controller Material
 // CRUD de materiais: admin e professora.
@@ -101,3 +117,5 @@ route.get("/matriculaDelete/:id", middlewares.permitir('admin', 'professora'), c
 // O admin também entra (acesso a todas as telas): ele vê todas as turmas, como o aluno as veria.
 route.get("/minhasTurmas", middlewares.permitir('aluno', 'admin'), controllerAluno.getMinhasTurmas);
 route.get("/minhasTurmas/:id", middlewares.permitir('aluno', 'admin'), middlewares.alunoMatriculado, controllerAluno.getTurma);
+// Resposta do aluno ao aviso de remarcação. Só o aluno responde: o admin apenas visualiza.
+route.post("/minhasTurmas/:id/resposta", middlewares.permitir('aluno'), middlewares.alunoMatriculado, controllerAluno.postResposta);

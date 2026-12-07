@@ -3,7 +3,7 @@ const { describe, test, mock, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert');
 const db = require('../config/db_sequelize');
 const controllerAula = require('../controllers/controllerAula');
-const { criarRes, registroFalso } = require('./helpers');
+const { criarRes, registroFalso, registroEditavel } = require('./helpers');
 
 beforeEach(() => {
     mock.method(console, 'log', () => {});
@@ -44,7 +44,8 @@ describe('CRUD de aulas', () => {
 
     // A listagem traz a turma de cada aula (include) e a data no formato brasileiro.
     test('getList busca as aulas com a turma e formata a data', async () => {
-        const findAll = mock.method(db.Aula, 'findAll', async () => [
+        // findAll é chamado duas vezes: a lista de aulas e os avisos (where com data_anterior). Avisos: nenhum.
+        const findAll = mock.method(db.Aula, 'findAll', async (opcoes) => opcoes.where ? [] : [
             registroFalso({ id: 1, titulo: 'Present Simple', data: '2026-12-06', turma: { nome: 'Básico' } })
         ]);
         const res = criarRes();
@@ -72,12 +73,14 @@ describe('CRUD de aulas', () => {
     });
 
     // A edição atualiza só a aula do id enviado no formulário.
-    test('postUpdate atualiza a aula pelo id', async () => {
-        const update = mock.method(db.Aula, 'update', async () => [1]);
+    // Busca a aula pelo id e altera pela instância (aula.update), para o hook da remarcação funcionar.
+    test('postUpdate busca a aula pelo id e altera pela instância', async () => {
+        const aula = registroEditavel({ id: 4, titulo: 'Present Simple', data: '2026-12-06', turma_id: 1 });
+        const findByPk = mock.method(db.Aula, 'findByPk', async () => aula);
         const res = criarRes();
         await controllerAula.postUpdate({ body: { id: '4', titulo: 'Past Simple', descricao: '', data: '2026-12-10', turma_id: '1' } }, res);
-        assert.deepStrictEqual(update.mock.calls[0].arguments[1], { where: { id: '4' } });
-        assert.strictEqual(update.mock.calls[0].arguments[0].titulo, 'Past Simple');
+        assert.strictEqual(findByPk.mock.calls[0].arguments[0], '4');
+        assert.strictEqual(aula.titulo, 'Past Simple');
         assert.strictEqual(res.redirecionou, '/aulaList');
     });
 

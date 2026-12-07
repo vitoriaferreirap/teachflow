@@ -1,7 +1,7 @@
 {{!-- Lista de matrículas. Cada matrícula vem com "aluno" e "turma" (include com array no controller). --}}
 <div class="cabecalho-pagina">
-    <h3>Matrículas</h3>
-    <a href="/matriculaCreate" class="btn btn-primary">+ Nova matrícula</a>
+    <h3><i class="bi bi-person-check"></i> Matrículas</h3>
+    <a href="/matriculaCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova matrícula</a>
 </div>
 <div class="card">
     <div class="table-responsive">
@@ -21,12 +21,12 @@
                     <td>{{aluno.nome}}</td>
                     <td class="texto-suave">{{aluno.email}}</td>
                     <td class="coluna-acoes">
-                        <a href="/matriculaUpdate/{{id}}" class="btn btn-sm btn-outline-primary">Editar</a>
-                        <a href="/matriculaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remover este aluno da turma?')">Excluir</a>
+                        <a href="/matriculaUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+                        <a href="/matriculaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remover este aluno da turma?')"><i class="bi bi-trash"></i> Excluir</a>
                     </td>
                 </tr>
                 {{else}}
-                <tr><td colspan="4" class="text-center texto-suave py-4">Nenhuma matrícula cadastrada.</td></tr>
+                <tr><td colspan="4" class="text-center texto-suave py-5"><i class="bi bi-inbox icone-vazio"></i>Nenhuma matrícula cadastrada.</td></tr>
                 {{/each}}
             </tbody>
         </table>

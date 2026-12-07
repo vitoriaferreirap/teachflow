@@ -1,5 +1,6 @@
 {{!-- Edição de usuário. O id vai escondido (hidden) para o controller saber qual registro atualizar. --}}
-<div class="cabecalho-pagina"><h3>Editar usuário</h3></div>
+<a href="/usuarioList" class="link-voltar"><i class="bi bi-arrow-left"></i> Usuários</a>
+<div class="cabecalho-pagina"><h3><i class="bi bi-people"></i> Editar usuário</h3></div>
 <div class="card card-formulario">
     <div class="card-body">
         {{#if erro}}
@@ -28,7 +29,7 @@
                     {{/each}}
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Salvar</button>
             <a href="/usuarioList" class="btn btn-link texto-suave">Cancelar</a>
         </form>
     </div>

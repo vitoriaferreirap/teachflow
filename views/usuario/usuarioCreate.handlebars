@@ -1,5 +1,6 @@
 {{!-- Cadastro de usuário. O atributo name de cada campo vira a chave em req.body (ex.: req.body.email). --}}
-<div class="cabecalho-pagina"><h3>Novo usuário</h3></div>
+<a href="/usuarioList" class="link-voltar"><i class="bi bi-arrow-left"></i> Usuários</a>
+<div class="cabecalho-pagina"><h3><i class="bi bi-people"></i> Novo usuário</h3></div>
 <div class="card card-formulario">
     <div class="card-body">
         {{#if erro}}
@@ -27,7 +28,7 @@
                     {{/each}}
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Cadastrar</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Cadastrar</button>
             <a href="/usuarioList" class="btn btn-link texto-suave">Cancelar</a>
         </form>
     </div>

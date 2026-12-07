@@ -1,5 +1,7 @@
 // Controller de Aula: CRUD de aulas (acesso liberado para admin e professora pelo middleware nas rotas).
 const db = require('../config/db_sequelize');
+// Op traz os operadores do Sequelize para o where. Op.ne = "diferente de" (!=).
+const { Op } = require('sequelize');
 
 // Busca as turmas para o <select> do formulário, marcando a turma atual da aula como "selecionada".
 async function listaTurmas(turmaAtualId) {
@@ -10,6 +12,36 @@ async function listaTurmas(turmaAtualId) {
 // Converte '2026-12-06' (formato do banco) em '06/12/2026' para mostrar na tela.
 function formatarData(data) {
     return data ? data.split('-').reverse().join('/') : '';
+}
+
+// Monta a seção de avisos da lista de aulas: só as aulas remarcadas (data_anterior preenchida),
+// com os alunos da turma separados em confirmaram / não podem / ainda não responderam.
+async function listaAvisos() {
+    const remarcadas = await db.Aula.findAll({
+        where: { data_anterior: { [Op.ne]: null } }, // WHERE data_anterior IS NOT NULL
+        // include aninhado: aula -> turma -> alunos da turma (N:N pela tabela matriculas).
+        // through: { attributes: [] } não traz as colunas da tabela intermediária.
+        include: {
+            model: db.Turma, as: 'turma', attributes: ['nome'],
+            include: { model: db.Usuario, as: 'alunos', attributes: ['id', 'nome'], through: { attributes: [] } }
+        },
+        order: [['data', 'ASC']]
+    });
+    return remarcadas.map(aula => {
+        const alunos = aula.turma.alunos;
+        // includes() confere se o id do aluno está na lista de ids
+        const confirmaram = alunos.filter(a => aula.confirmados.includes(a.id)).map(a => a.nome);
+        const recusaram = alunos.filter(a => aula.recusados.includes(a.id)).map(a => a.nome);
+        const pendentes = alunos.filter(a => !aula.confirmados.includes(a.id) && !aula.recusados.includes(a.id)).map(a => a.nome);
+        return {
+            id: aula.id,
+            titulo: aula.titulo,
+            turma: aula.turma.nome,
+            de: formatarData(aula.data_anterior),
+            para: formatarData(aula.data),
+            confirmaram, recusaram, pendentes
+        };
+    });
 }
 
 module.exports = {
@@ -45,7 +77,8 @@ module.exports = {
                 order: [['data', 'DESC']]
             });
             res.render('aula/aulaList', {
-                aulas: aulas.map(a => ({ ...a.toJSON(), dataFormatada: formatarData(a.data) }))
+                aulas: aulas.map(a => ({ ...a.toJSON(), dataFormatada: formatarData(a.data) })),
+                avisos: await listaAvisos()
             });
         } catch (err) {
             console.log(err);
@@ -68,7 +101,11 @@ module.exports = {
     async postUpdate(req, res) {
         try {
             const { id, titulo, descricao, data, turma_id } = req.body;
-            await db.Aula.update({ titulo, descricao, data, turma_id }, { where: { id: id } });
+            // Busca a aula primeiro e altera pela instância (aula.update): assim o hook beforeUpdate
+            // do model consegue comparar a data nova com a antiga e criar o aviso de remarcação.
+            const aula = await db.Aula.findByPk(id);
+            if (!aula) return res.redirect('/aulaList');
+            await aula.update({ titulo, descricao, data, turma_id });
             res.redirect('/aulaList');
         } catch (err) {
             console.log(err);
@@ -78,6 +115,16 @@ module.exports = {
                 turmas: await listaTurmas(req.body.turma_id)
             });
         }
+    },
+    // Encerra o aviso de remarcação: a aula continua na data nova, só o aviso some.
+    async postEncerrarAviso(req, res) {
+        try {
+            // Aula.update(valores, { where }) altera direto no banco (UPDATE ... WHERE id = ?).
+            await db.Aula.update({ data_anterior: null, confirmados: [], recusados: [] }, { where: { id: req.params.id } });
+        } catch (err) {
+            console.log(err);
+        }
+        res.redirect('/aulaList');
     },
     async getDelete(req, res) {
         try {

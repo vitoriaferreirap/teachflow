@@ -49,7 +49,7 @@ describe('Área do aluno', () => {
             aulas: [{ id: 1, titulo: 'Present Simple', data: '2026-12-06', materiais: [{ titulo: 'Verbos', tipo: 'pdf' }] }]
         }));
         const res = criarRes();
-        await controllerAluno.getTurma({ params: { id: '3' } }, res);
+        await controllerAluno.getTurma({ params: { id: '3' }, session: { usuarioId: 10, perfil: 'aluno' } }, res);
 
         const include = findByPk.mock.calls[0].arguments[1].include;
         assert.deepStrictEqual(include.map(i => i.as), ['professora', 'aulas']);

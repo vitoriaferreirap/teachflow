@@ -1,7 +1,7 @@
 {{!-- Lista de turmas. Cada turma vem com "professora" junto, por causa do include no findAll. --}}
 <div class="cabecalho-pagina">
-    <h3>Turmas</h3>
-    <a href="/turmaCreate" class="btn btn-primary">+ Nova turma</a>
+    <h3><i class="bi bi-easel"></i> Turmas</h3>
+    <a href="/turmaCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova turma</a>
 </div>
 <div class="card">
     <div class="table-responsive">
@@ -21,12 +21,12 @@
                     <td class="texto-suave">{{descricao}}</td>
                     <td>{{professora.nome}}</td>
                     <td class="coluna-acoes">
-                        <a href="/turmaUpdate/{{id}}" class="btn btn-sm btn-outline-primary">Editar</a>
-                        <a href="/turmaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta turma? As aulas, materiais e matrículas dela também serão excluídos.')">Excluir</a>
+                        <a href="/turmaUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+                        <a href="/turmaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta turma? As aulas, materiais e matrículas dela também serão excluídos.')"><i class="bi bi-trash"></i> Excluir</a>
                     </td>
                 </tr>
                 {{else}}
-                <tr><td colspan="4" class="text-center texto-suave py-4">Nenhuma turma cadastrada.</td></tr>
+                <tr><td colspan="4" class="text-center texto-suave py-5"><i class="bi bi-inbox icone-vazio"></i>Nenhuma turma cadastrada.</td></tr>
                 {{/each}}
             </tbody>
         </table>

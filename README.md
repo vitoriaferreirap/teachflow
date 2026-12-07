@@ -19,7 +19,7 @@ As duas rodam juntas, no mesmo servidor e no mesmo banco.
 - **bcrypt**: senhas guardadas como hash
 - **jsonwebtoken**: token de login da API (Entrega 2)
 - **swagger-ui-express**: página da documentação da API (Entrega 2)
-- **Bootstrap 4** (CDN): interface
+- **Bootstrap 4** e **Bootstrap Icons** (CDN): interface e ícones
 - **node:test**: testes unitários (nativo do Node, sem biblioteca extra)
 
 ## Como rodar
@@ -39,16 +39,18 @@ As duas rodam juntas, no mesmo servidor e no mesmo banco.
    PORT=8081
    SESSION_SECRET=qualquer_texto_aleatorio_e_longo
    JWT_SECRET=outro_texto_aleatorio_e_longo
+   ADMIN_SENHA=senha_do_primeiro_admin
    ```
    O `.env` está no `.gitignore` e nunca deve ir para o repositório.
 3. Suba o servidor:
    ```
    node app.js
    ```
-   Na primeira execução, o Sequelize cria as tabelas (`sync()`) e um administrador inicial.
+   Na primeira execução, o Sequelize cria as tabelas (`sync()`) e um administrador inicial com a senha de
+   `ADMIN_SENHA`. A senha não fica escrita no código: se o banco já tiver o admin, a variável não é usada.
 4. Acesse `http://localhost:8081` e entre com:
    - **Email:** `admin@admin.com`
-   - **Senha:** `1234` (troque pela tela de editar usuário)
+   - **Senha:** a que você colocou em `ADMIN_SENHA` (pode ser trocada depois pela tela de editar usuário)
 
 ## Testes
 
@@ -56,7 +58,7 @@ As duas rodam juntas, no mesmo servidor e no mesmo banco.
 npm test
 ```
 
-São 160 testes unitários, na pasta [tests/](tests/) (os da API ficam em [tests/api/](tests/api/)). Eles testam
+São 177 testes unitários, na pasta [tests/](tests/) (os da API ficam em [tests/api/](tests/api/)). Eles testam
 models, relacionamentos, middlewares e controllers **sem banco e sem servidor**: o `req` e o `res` são objetos falsos e os métodos do Sequelize
 são simulados com `mock.method`.
 
@@ -71,6 +73,15 @@ são simulados com `mock.method`.
 | 5 | Arquitetura MVC com front-end | `models/` (Model), `views/` (View, Handlebars) e `controllers/` (Controller) |
 | 6 | Node.js | Express + Sequelize |
 
+## Requisitos da Entrega 2
+
+| # | Requisito | Onde está |
+|---|---|---|
+| 1 | Autenticação e controle de acesso por token | [controllers/api/apiAuth.js](controllers/api/apiAuth.js) cria o JWT no `POST /api/login`; [middlewares/middlewaresApi.js](middlewares/middlewaresApi.js): `verificarToken` (401), `permitir(...perfis)` e `alunoMatriculado` (403) |
+| 2 | CRUD das mesmas tabelas e relacionamentos da Entrega 1 | [routers/api.js](routers/api.js): GET, POST, PUT e DELETE para usuários, turmas, aulas, materiais e **matrículas** (o N:N), mais `GET /api/turmas/:id/alunos` e `/api/minhas-turmas`. Controllers em [controllers/api/](controllers/api/) |
+| 3 | Documentação completa da API | [docs/swagger.js](docs/swagger.js), exibida em `/api-docs`: rotas, parâmetros, corpo das requisições, respostas, autenticação (Bearer) e códigos 200/201/204/400/401/403/404/409/500 |
+| 4 | Princípios REST | URLs com substantivos no plural, verbo HTTP para cada operação, códigos de status corretos, JSON, sem sessão (o token vai em cada requisição) |
+
 ## Modelo de dados
 
 ```
@@ -80,7 +91,7 @@ usuarios (id, nome, email único, senha [hash], perfil)
 turmas (id, nome, descricao, professora_id) ◄─ matriculas (id, aluno_id, turma_id) ─► usuarios (alunos)
    │ 1:N  (turma_id)
    ▼
-aulas (id, titulo, descricao, data, turma_id)
+aulas (id, titulo, descricao, data, turma_id, data_anterior, confirmados, recusados)
    │ 1:N  (aula_id)
    ▼
 materiais (id, titulo, tipo [pdf|video], url, aula_id)
@@ -98,6 +109,22 @@ materiais (id, titulo, tipo [pdf|video], url, aula_id)
 - **Matrícula única:** um índice único em `(aluno_id, turma_id)` impede matricular o mesmo aluno duas vezes
   na mesma turma.
 
+## Aviso de remarcação de aula
+
+Quando a professora muda a **data** de uma aula, os alunos da turma recebem um aviso e respondem
+"Confirmo" ou "Não posso". A data nova vale na hora.
+
+- **Sem tabela nova:** o aviso fica na própria aula, em 3 campos: `data_anterior` (data antiga; `null` = sem
+  aviso), `confirmados` e `recusados` (listas com os ids dos alunos, tipo `ARRAY` do PostgreSQL).
+- **Hook do Sequelize** (`beforeUpdate` no model Aula): antes de salvar, se a data mudou (`changed('data')`),
+  guarda a data antiga (`previous('data')`) e zera as respostas. Por isso funciona igual no MVC e na API.
+- **Resposta:** o método `aula.responderAviso(alunoId, confirma)` do model tira o aluno das duas listas e o
+  coloca na certa. Se o aluno mudar de ideia, a resposta nova substitui a anterior.
+- **Onde aparece:** na lista de aulas da professora (confirmaram / não podem / sem resposta, com botão para
+  encerrar), no painel do aluno (avisos sem resposta) e na página da turma (botões de resposta).
+- **Banco já existente:** ao subir o servidor, a função `adicionarColunasDoAviso()` em `routers/route.js`
+  adiciona as 3 colunas na tabela `aulas` se elas ainda não existirem, sem apagar dados.
+
 ## Perfis e permissões
 
 | Tela | admin | professora | aluno |
@@ -105,6 +132,8 @@ materiais (id, titulo, tipo [pdf|video], url, aula_id)
 | Usuários (CRUD) | ✅ | ❌ | ❌ |
 | Turmas, Aulas, Materiais e Matrículas (CRUD) | ✅ | ✅ | ❌ |
 | Minhas turmas → aulas → materiais (leitura) | ✅ vê todas as turmas | ❌ | ✅ só as turmas em que está matriculado |
+| Responder aviso de remarcação | ❌ (só vê) | ❌ | ✅ nas turmas em que está matriculado |
+| Acompanhar e encerrar avisos de remarcação | ✅ | ✅ | ❌ |
 
 Quem bloqueia o acesso são os **middlewares**, e não o menu (o menu só esconde os links):
 
@@ -134,7 +163,7 @@ Exemplo: o aluno abre uma turma (`GET /minhasTurmas/3`).
 app.js                  configuração do Express, sessão, Handlebars e middlewares globais
 config/db_sequelize.js  conexão com o PostgreSQL, models e relacionamentos
 models/relational/      models do Sequelize (usuario, turma, aula, material, matricula)
-controllers/            um controller por tabela + controllerAluno (área do aluno)
+controllers/            um controller por tabela + controllerAluno (área do aluno) + controllerHome (painel)
 controllers/api/        controllers da API (Entrega 2), espelhando os da Entrega 1
 middlewares/            log, sessão e permissões (middlewaresApi.js: token e permissões da API)
 routers/route.js        rotas do MVC, com os middlewares de permissão
@@ -142,6 +171,8 @@ routers/api.js          rotas da API REST (Entrega 2)
 docs/swagger.js         documentação da API (OpenAPI 3), exibida em /api-docs
 views/                  telas Handlebars (layouts/, uma pasta por tabela e aluno/)
 public/css/estilo.css   estilos próprios (complementam o Bootstrap)
+public/js/menu.js       destaca o item do menu da página aberta e abre o menu no celular
+public/img/             logo e ilustrações em SVG
 tests/                  testes unitários (node:test); tests/api/ para a API
 ```
 
@@ -154,8 +185,21 @@ tests/                  testes unitários (node:test); tests/api/ para a API
    turma A e tente matriculá-lo de novo, para ver o aviso do índice único.
 4. **Aluno 1:** em "Minhas turmas", ele vê só a turma A. Abra as aulas e um material.
 5. Troque o número na URL para o id da turma B e veja o **403** do `alunoMatriculado`.
-6. **Cascata:** como professora, exclua a turma A. As aulas, os materiais e as matrículas dela somem.
-7. Rode `npm test`.
+6. **Remarcação:** como professora, edite a aula da turma A e mude a data. Na lista de aulas aparece o
+   aviso com "Sem resposta". Entre como o aluno 1: o aviso aparece no painel e na turma. Clique em "Confirmo"
+   e volte como professora para ver o nome dele em "Confirmaram".
+7. **Cascata:** como professora, exclua a turma A. As aulas, os materiais e as matrículas dela somem.
+
+**API (Entrega 2)**, em `http://localhost:8081/api-docs`:
+
+8. **Sem token:** execute `GET /turmas` e veja o **401**.
+9. **Login:** em `POST /login`, entre como admin, copie o `token`, clique em **Authorize** e cole. Repita o
+   `GET /turmas`: agora vem **200** com a lista em JSON.
+10. **N:N pela API:** crie uma matrícula com `POST /matriculas` (**201**) e veja o aluno em
+    `GET /turmas/{id}/alunos`. Abra `/matriculaList` no navegador: a matrícula aparece, porque o MVC usa o mesmo banco.
+11. **Permissão:** faça login como aluno, use o token dele em `DELETE /turmas/{id}` e veja o **403**.
+
+12. Rode `npm test`.
 
 ## Limitações conhecidas
 
@@ -181,7 +225,7 @@ parâmetros, o formato do corpo, as respostas e os códigos de status. Para test
 
 ### Autenticação
 
-1. `POST /api/login` com `{ "email": "admin@admin.com", "senha": "1234" }`
+1. `POST /api/login` com `{ "email": "admin@admin.com", "senha": "<ADMIN_SENHA>" }`
 2. A resposta traz `{ "token": "...", "usuario": { id, nome, email, perfil } }`. O token vale 2 horas.
 3. Nas outras rotas, envie o cabeçalho `Authorization: Bearer <token>`.
 
@@ -201,6 +245,8 @@ O token é assinado com o `JWT_SECRET` do `.env` e guarda o id, o nome e o perfi
 | Matrículas | `GET /api/matriculas`, `POST /api/matriculas`, `GET/PUT/DELETE /api/matriculas/:id` | admin, professora |
 | Minhas turmas | `GET /api/minhas-turmas` | aluno, admin |
 | Turma do aluno | `GET /api/minhas-turmas/:id` (aulas e materiais) | aluno matriculado, admin |
+| Responder aviso de remarcação | `POST /api/minhas-turmas/:id/resposta` com `{ aula_id, resposta: "confirmo" | "nao_posso" }` | aluno matriculado |
+| Encerrar aviso de remarcação | `DELETE /api/aulas/:id/aviso` | admin, professora |
 
 - `POST` cria e devolve **201** com o registro criado.
 - `PUT` é parcial: altera só os campos enviados e devolve **200**.

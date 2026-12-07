@@ -1,5 +1,6 @@
 {{!-- Editar matrícula: escolhe um aluno e uma turma (uma linha da tabela intermediária "matriculas"). --}}
-<div class="cabecalho-pagina"><h3>Editar matrícula</h3></div>
+<a href="/matriculaList" class="link-voltar"><i class="bi bi-arrow-left"></i> Matrículas</a>
+<div class="cabecalho-pagina"><h3><i class="bi bi-person-check"></i> Editar matrícula</h3></div>
 <div class="card card-formulario">
     <div class="card-body">
         {{#if erro}}
@@ -24,7 +25,7 @@
                     {{/each}}
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary">Salvar</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Salvar</button>
             <a href="/matriculaList" class="btn btn-link texto-suave">Cancelar</a>
         </form>
     </div>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 {{!--
-    Layout principal (com menu). O res.render() de cada controller coloca a view
+    Layout principal (com menu lateral). O res.render() de cada controller coloca a view
     no lugar de {{{body}}}. As três chaves fazem o Handlebars inserir o HTML sem escapar.
     Variáveis como {{login}}, {{perfil}} e {{admin}} vêm de res.locals, preenchido pelo middleware sessionControl.
     Atenção: este é um comentário do Handlebars (abre com chaves + exclamação + dois traços).
@@ -11,105 +11,75 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sistema de Aulas de Inglês</title>
+    <title>TeachFlow</title>
+    <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
+    {{!-- Bootstrap Icons: ícones usados como <i class="bi bi-nome-do-icone"></i> --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" type="text/css" href="/css/estilo.css">
 </head>
 
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-sistema">
-        <div class="container">
-            <a class="navbar-brand" href="/home">Aulas de Inglês</a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-                aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Abrir menu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+<body class="corpo-sistema">
+    {{!-- ===== Menu lateral =====
+          Cada item leva para a LISTA da tabela; o botão "Novo" fica na própria lista, e as ações rápidas na Home.
+          data-secao diz a qual parte do sistema o item pertence: o public/js/menu.js usa isso para
+          destacar o item da página aberta (ex.: em /turmaCreate, o item "Turmas" fica marcado). --}}
+    <aside class="menu-lateral" id="menuLateral">
+        <a href="/home" class="menu-marca">
+            <img src="/img/logo.svg" alt="" width="36" height="36"> TeachFlow
+        </a>
 
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav mr-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/home">Início</a>
-                    </li>
-                    {{!-- O menu só ESCONDE os links. Quem realmente bloqueia o acesso é o middleware permitir() nas rotas. --}}
-                    {{#if admin}}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
-                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Usuários
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item" href="/usuarioCreate">Criar</a>
-                            <a class="dropdown-item" href="/usuarioList">Listar</a>
-                        </div>
-                    </li>
-                    {{/if}}
-                    {{#if podeGerenciar}}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownTurmas" role="button"
-                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Turmas
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdownTurmas">
-                            <a class="dropdown-item" href="/turmaCreate">Criar</a>
-                            <a class="dropdown-item" href="/turmaList">Listar</a>
-                        </div>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownAulas" role="button"
-                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Aulas
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdownAulas">
-                            <a class="dropdown-item" href="/aulaCreate">Criar</a>
-                            <a class="dropdown-item" href="/aulaList">Listar</a>
-                        </div>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMateriais" role="button"
-                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Materiais
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMateriais">
-                            <a class="dropdown-item" href="/materialCreate">Criar</a>
-                            <a class="dropdown-item" href="/materialList">Listar</a>
-                        </div>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMatriculas" role="button"
-                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Matrículas
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMatriculas">
-                            <a class="dropdown-item" href="/matriculaCreate">Criar</a>
-                            <a class="dropdown-item" href="/matriculaList">Listar</a>
-                        </div>
-                    </li>
-                    {{/if}}
-                    {{#if aluno}}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/minhasTurmas">Minhas turmas</a>
-                    </li>
-                    {{/if}}
-                    {{#if admin}}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/minhasTurmas">Visão do aluno</a>
-                    </li>
-                    {{/if}}
-                </ul>
-                {{!-- Lado direito: nome e perfil de quem está logado + botão Sair --}}
-                <span class="usuario-logado mr-3">{{login}} <span class="badge badge-light ml-1">{{perfil}}</span></span>
-                <a class="btn btn-outline-light btn-sm" href="/logout">Sair</a>
+        <nav class="menu-itens">
+            <a href="/home" class="menu-item" data-secao="home"><i class="bi bi-grid-1x2"></i> Painel</a>
+
+            {{!-- O menu só ESCONDE os links. Quem realmente bloqueia o acesso é o middleware permitir() nas rotas. --}}
+            {{#if podeGerenciar}}
+            <div class="menu-titulo">Gestão</div>
+            <a href="/turmaList" class="menu-item" data-secao="turma"><i class="bi bi-easel"></i> Turmas</a>
+            <a href="/aulaList" class="menu-item" data-secao="aula"><i class="bi bi-journal-text"></i> Aulas</a>
+            <a href="/materialList" class="menu-item" data-secao="material"><i class="bi bi-collection-play"></i> Materiais</a>
+            <a href="/matriculaList" class="menu-item" data-secao="matricula"><i class="bi bi-person-check"></i> Matrículas</a>
+            {{/if}}
+
+            {{#if admin}}
+            <div class="menu-titulo">Administração</div>
+            <a href="/usuarioList" class="menu-item" data-secao="usuario"><i class="bi bi-people"></i> Usuários</a>
+            <a href="/minhasTurmas" class="menu-item" data-secao="minhasTurmas"><i class="bi bi-eye"></i> Visão do aluno</a>
+            {{/if}}
+
+            {{#if aluno}}
+            <div class="menu-titulo">Estudos</div>
+            <a href="/minhasTurmas" class="menu-item" data-secao="minhasTurmas"><i class="bi bi-mortarboard"></i> Minhas turmas</a>
+            {{/if}}
+        </nav>
+
+        {{!-- Rodapé do menu: quem está logado + Sair --}}
+        <div class="menu-usuario">
+            <div class="avatar"><i class="bi bi-person"></i></div>
+            <div class="menu-usuario-dados">
+                <div class="menu-usuario-nome">{{login}}</div>
+                <span class="badge badge-{{perfil}}">{{perfil}}</span>
             </div>
+            <a href="/logout" class="botao-sair" title="Sair"><i class="bi bi-box-arrow-right"></i></a>
         </div>
-    </nav>
+    </aside>
 
-    {{!-- container centraliza o conteúdo com margens; py-4 = espaçamento em cima e embaixo --}}
-    <main class="container py-4">
-        {{{body}}}
-    </main>
+    {{!-- Fundo escuro que aparece atrás do menu no celular; clicar nele fecha o menu --}}
+    <div class="menu-fundo" id="menuFundo"></div>
+
+    <div class="area-principal">
+        {{!-- Barra superior: só aparece em telas pequenas, com o botão que abre o menu lateral --}}
+        <header class="barra-celular">
+            <button type="button" class="btn btn-link botao-menu" id="botaoMenu" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
+            <a href="/home" class="menu-marca"><img src="/img/logo.svg" alt="" width="30" height="30"> TeachFlow</a>
+        </header>
+
+        <main class="conteudo">
+            {{{body}}}
+        </main>
+    </div>
+
+    <script src="/js/menu.js"></script>
 </body>
 
 </html>

@@ -1,8 +1,46 @@
-{{!-- Lista de aulas. Cada aula vem com "turma" junto (include) e "dataFormatada" pronta do controller. --}}
+{{!-- Lista de aulas. Cada aula vem com "turma" junto (include) e "dataFormatada" pronta do controller.
+      "avisos" vem do listaAvisos() do controllerAula: só as aulas remarcadas, com as respostas dos alunos. --}}
 <div class="cabecalho-pagina">
-    <h3>Aulas</h3>
-    <a href="/aulaCreate" class="btn btn-primary">+ Nova aula</a>
+    <h3><i class="bi bi-journal-text"></i> Aulas</h3>
+    <a href="/aulaCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova aula</a>
 </div>
+{{!-- ===== Avisos de remarcação =====
+      Aparecem quando a data de uma aula é alterada (o hook beforeUpdate do model Aula guarda a data antiga).
+      Cada aluno da turma responde na área do aluno; aqui a professora acompanha as respostas. --}}
+{{#if avisos.length}}
+<div class="avisos">
+    <h5 class="titulo-secao"><i class="bi bi-megaphone"></i> Avisos de remarcação</h5>
+    <div class="row">
+        {{#each avisos}}
+        <div class="col-lg-6 mb-3">
+            <div class="card aviso-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="font-weight-bold mb-1">{{titulo}}</h6>
+                            <small class="texto-suave"><i class="bi bi-easel"></i> {{turma}}</small>
+                        </div>
+                        {{!-- Formulário POST com um botão só: encerra o aviso (a aula fica na data nova) --}}
+                        <form action="/aulaAvisoEncerrar/{{id}}" method="post" onsubmit="return confirm('Encerrar este aviso? A aula continua na data nova.')">
+                            <button type="submit" class="btn btn-sm btn-link texto-suave" title="Encerrar aviso"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                    </div>
+                    <p class="aviso-datas"><s>{{de}}</s> <i class="bi bi-arrow-right"></i> <strong>{{para}}</strong></p>
+                    {{!-- Três grupos de alunos. #each sem itens mostra o {{else}} --}}
+                    <div class="aviso-grupo"><span class="resposta confirmou"><i class="bi bi-check-circle"></i> Confirmaram ({{confirmaram.length}})</span>
+                        {{#each confirmaram}}<span class="nome-aluno">{{this}}</span>{{else}}<small class="texto-suave">ninguém ainda</small>{{/each}}</div>
+                    <div class="aviso-grupo"><span class="resposta recusou"><i class="bi bi-x-circle"></i> Não podem ({{recusaram.length}})</span>
+                        {{#each recusaram}}<span class="nome-aluno">{{this}}</span>{{else}}<small class="texto-suave">ninguém</small>{{/each}}</div>
+                    <div class="aviso-grupo"><span class="resposta pendente"><i class="bi bi-hourglass-split"></i> Sem resposta ({{pendentes.length}})</span>
+                        {{#each pendentes}}<span class="nome-aluno">{{this}}</span>{{else}}<small class="texto-suave">todos responderam</small>{{/each}}</div>
+                </div>
+            </div>
+        </div>
+        {{/each}}
+    </div>
+</div>
+{{/if}}
+
 <div class="card">
     <div class="table-responsive">
         <table class="table table-hover mb-0">
@@ -18,17 +56,17 @@
             <tbody>
                 {{#each aulas}}
                 <tr>
-                    <td><span class="aula-data">{{dataFormatada}}</span></td>
+                    <td><span class="aula-data">{{dataFormatada}}</span>{{#if data_anterior}} <span class="badge badge-remarcada">remarcada</span>{{/if}}</td>
                     <td class="font-weight-bold">{{titulo}}</td>
                     <td class="texto-suave">{{descricao}}</td>
                     <td>{{turma.nome}}</td>
                     <td class="coluna-acoes">
-                        <a href="/aulaUpdate/{{id}}" class="btn btn-sm btn-outline-primary">Editar</a>
-                        <a href="/aulaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta aula? Os materiais dela também serão excluídos.')">Excluir</a>
+                        <a href="/aulaUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+                        <a href="/aulaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta aula? Os materiais dela também serão excluídos.')"><i class="bi bi-trash"></i> Excluir</a>
                     </td>
                 </tr>
                 {{else}}
-                <tr><td colspan="5" class="text-center texto-suave py-4">Nenhuma aula cadastrada.</td></tr>
+                <tr><td colspan="5" class="text-center texto-suave py-5"><i class="bi bi-inbox icone-vazio"></i>Nenhuma aula cadastrada.</td></tr>
                 {{/each}}
             </tbody>
         </table>

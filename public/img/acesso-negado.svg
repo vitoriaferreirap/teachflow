@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180">
+  <!-- Ilustração do 403: cadeado fechado com um escudo -->
+  <ellipse cx="100" cy="168" rx="70" ry="8" fill="#e0e7ff"/>
+  <circle cx="100" cy="86" r="72" fill="#eef2ff"/>
+  <path d="M70 80V62a30 30 0 0 1 60 0v18" fill="none" stroke="#3730a3" stroke-width="12" stroke-linecap="round"/>
+  <rect x="54" y="78" width="92" height="76" rx="14" fill="#4f46e5"/>
+  <circle cx="100" cy="108" r="11" fill="#e0e7ff"/>
+  <rect x="95" y="112" width="10" height="22" rx="5" fill="#e0e7ff"/>
+  <circle cx="156" cy="40" r="16" fill="#fee2e2"/>
+  <path d="M150 34l12 12M162 34l-12 12" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+</svg>

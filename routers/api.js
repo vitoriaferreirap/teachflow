@@ -49,6 +49,8 @@ router.post('/aulas', gestao, apiAula.criar);
 router.get('/aulas/:id', gestao, apiAula.buscar);
 router.put('/aulas/:id', gestao, apiAula.atualizar);
 router.delete('/aulas/:id', gestao, apiAula.excluir);
+// Encerra o aviso de remarcação da aula (os campos do aviso voltam a ficar vazios)
+router.delete('/aulas/:id/aviso', gestao, apiAula.encerrarAviso);
 
 // Materiais: admin e professora
 router.get('/materiais', gestao, apiMaterial.listar);
@@ -67,6 +69,8 @@ router.delete('/matriculas/:id', gestao, apiMatricula.excluir);
 // Área do aluno (só leitura): aluno e admin. Na turma, o alunoMatriculado confere a matrícula.
 router.get('/minhas-turmas', leitura, apiAluno.minhasTurmas);
 router.get('/minhas-turmas/:id', leitura, api.alunoMatriculado, apiAluno.turma);
+// Resposta ao aviso de remarcação: só o aluno (o admin apenas visualiza)
+router.post('/minhas-turmas/:id/resposta', api.permitir('aluno'), api.alunoMatriculado, apiAluno.responder);
 
 // Qualquer outra URL dentro de /api: 404 em JSON (em vez da página HTML padrão do Express).
 router.use((req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));

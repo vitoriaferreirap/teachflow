@@ -1,26 +1,69 @@
 {{!-- Aulas e materiais de uma turma do aluno (include aninhado turma -> aulas -> materiais). Só leitura. --}}
-<a href="/minhasTurmas" class="texto-suave">&larr; Minhas turmas</a>
-<div class="mt-2 mb-4">
-    <h3 class="font-weight-bold mb-1">{{turma.nome}}</h3>
-    <p class="texto-suave mb-1">Professora: {{turma.professora.nome}}</p>
-    {{#if turma.descricao}}<p class="mb-0">{{turma.descricao}}</p>{{/if}}
-</div>
-
-{{#each turma.aulas}}
-<div class="card mb-3">
-    <div class="card-body">
-        <h5 class="card-title mb-2"><span class="aula-data">{{dataFormatada}}</span>{{titulo}}</h5>
-        {{#if descricao}}<p class="card-text texto-suave">{{descricao}}</p>{{/if}}
-        {{!-- #each dentro de #each: percorre os materiais DESTA aula --}}
-        {{#each materiais}}
-        <a href="{{url}}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary mr-2 mb-1">
-            <span class="badge badge-{{tipo}} mr-1">{{tipo}}</span> {{titulo}}
-        </a>
-        {{else}}
-        <small class="texto-suave">Nenhum material nesta aula.</small>
-        {{/each}}
+<a href="/minhasTurmas" class="link-voltar"><i class="bi bi-arrow-left"></i> Minhas turmas</a>
+<div class="cabecalho-turma">
+    <div class="icone-redondo indigo grande"><i class="bi bi-easel"></i></div>
+    <div>
+        <h3 class="font-weight-bold mb-1">{{turma.nome}}</h3>
+        <p class="texto-suave mb-1"><i class="bi bi-person-video3"></i> Professora: {{turma.professora.nome}}</p>
+        {{#if turma.descricao}}<p class="mb-0">{{turma.descricao}}</p>{{/if}}
     </div>
 </div>
-{{else}}
-<div class="card"><div class="card-body text-center texto-suave py-5">Nenhuma aula publicada nesta turma ainda.</div></div>
-{{/each}}
+
+{{!-- Linha do tempo: uma aula embaixo da outra --}}
+<div class="linha-do-tempo">
+    {{#each turma.aulas}}
+    <div class="card mb-3 aula-item">
+        <div class="card-body">
+            <h5 class="card-title mb-2"><span class="aula-data"><i class="bi bi-calendar3"></i> {{dataFormatada}}</span>{{titulo}}</h5>
+            {{#if descricao}}<p class="card-text texto-suave">{{descricao}}</p>{{/if}}
+
+            {{!-- Aviso de remarcação: só aparece se a aula foi remarcada (aviso montado no controllerAluno) --}}
+            {{#if aviso}}
+            <div class="aviso-aluno">
+                <div><i class="bi bi-megaphone"></i> <strong>Aula remarcada:</strong> de <s>{{aviso.de}}</s> para <strong>{{dataFormatada}}</strong>.</div>
+                {{#if aviso.confirmou}}<div class="resposta confirmou mt-2"><i class="bi bi-check-circle"></i> Você confirmou a nova data.</div>{{/if}}
+                {{#if aviso.recusou}}<div class="resposta recusou mt-2"><i class="bi bi-x-circle"></i> Você avisou que não pode nesta data.</div>{{/if}}
+                {{!-- ../podeResponder: "sobe" para fora do #each para ler a variável enviada pelo controller.
+                      Cada botão é um formulário POST que envia o id da aula e a resposta. --}}
+                {{#if ../podeResponder}}
+                <div class="mt-2">
+                    {{#unless aviso.confirmou}}
+                    <form action="/minhasTurmas/{{turma_id}}/resposta" method="post" class="d-inline">
+                        <input type="hidden" name="aula_id" value="{{id}}">
+                        <input type="hidden" name="resposta" value="confirmo">
+                        <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Confirmo</button>
+                    </form>
+                    {{/unless}}
+                    {{#unless aviso.recusou}}
+                    <form action="/minhasTurmas/{{turma_id}}/resposta" method="post" class="d-inline">
+                        <input type="hidden" name="aula_id" value="{{id}}">
+                        <input type="hidden" name="resposta" value="nao_posso">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Não posso</button>
+                    </form>
+                    {{/unless}}
+                </div>
+                {{/if}}
+            </div>
+            {{/if}}
+
+            {{!-- #each dentro de #each: percorre os materiais DESTA aula --}}
+            {{#each materiais}}
+            <a href="{{url}}" target="_blank" rel="noopener" class="material material-{{tipo}}">
+                {{!-- Os dois ícones vão no HTML; a classe material-pdf ou material-video faz o CSS
+                      mostrar só o ícone certo (e escolher a cor). Assim não precisa de helper no Handlebars. --}}
+                <i class="bi bi-file-earmark-pdf so-pdf"></i><i class="bi bi-play-circle so-video"></i>
+                <span>{{titulo}}</span>
+                <span class="badge badge-{{tipo}}">{{tipo}}</span>
+            </a>
+            {{else}}
+            <small class="texto-suave">Nenhum material nesta aula.</small>
+            {{/each}}
+        </div>
+    </div>
+    {{else}}
+    <div class="card"><div class="card-body vazio">
+        <img src="/img/vazio.svg" alt="">
+        <p>Nenhuma aula publicada nesta turma ainda.</p>
+    </div></div>
+    {{/each}}
+</div>
