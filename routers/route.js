@@ -18,10 +18,12 @@ const route = express.Router();
 // Não apaga dados e não altera tabelas que já existem.
 // Se mudar os campos de um model já criado, use uma vez sync({force: true}), que APAGA e recria
 // todas as tabelas (perde os dados!), e depois volte para sync().
-// As colunas do aviso de remarcação (data_anterior, confirmados, recusados) entraram no model Aula
-// depois que a tabela "aulas" já existia. Como o sync() não altera tabelas existentes, esta função
-// confere as colunas da tabela e adiciona só as que faltam, sem apagar nenhum dado.
-async function adicionarColunasDoAviso() {
+// A tabela "aulas" mudou depois de já existir no banco, e o sync() não altera tabelas existentes.
+// Esta função ajusta só o que falta, sem apagar nenhum dado:
+//   1) adiciona as colunas do aviso de remarcação (data_anterior, confirmados, recusados);
+//   2) troca a regra de exclusão da turma de CASCADE para SET NULL (as aulas ficam "Sem turma").
+// Num banco novo, o sync() já cria tudo certo e esta função não muda nada.
+async function ajustarTabelaAulas() {
     // getQueryInterface() dá acesso a comandos de estrutura do banco (criar/alterar tabelas e colunas).
     const qi = db.sequelize.getQueryInterface();
     // describeTable devolve as colunas que a tabela tem hoje no banco.
@@ -30,10 +32,24 @@ async function adicionarColunasDoAviso() {
     if (!colunas.data_anterior) await qi.addColumn('aulas', 'data_anterior', { type: db.Sequelize.DATEONLY, allowNull: true });
     if (!colunas.confirmados) await qi.addColumn('aulas', 'confirmados', { type: db.Sequelize.ARRAY(db.Sequelize.INTEGER), allowNull: false, defaultValue: [] });
     if (!colunas.recusados) await qi.addColumn('aulas', 'recusados', { type: db.Sequelize.ARRAY(db.Sequelize.INTEGER), allowNull: false, defaultValue: [] });
+
+    // sequelize.query() roda um comando SQL escrito à mão.
+    // Aqui consulta no catálogo do PostgreSQL (information_schema) a regra de exclusão da FK aulas.turma_id.
+    const [regra] = await db.sequelize.query(
+        "SELECT delete_rule FROM information_schema.referential_constraints WHERE constraint_name = 'aulas_turma_id_fkey'"
+    );
+    if (regra.length > 0 && regra[0].delete_rule == 'CASCADE') {
+        // DROP NOT NULL: a coluna passa a aceitar null.
+        await db.sequelize.query('ALTER TABLE aulas ALTER COLUMN turma_id DROP NOT NULL');
+        // Recria a chave estrangeira com ON DELETE SET NULL (não dá para só "editar" a regra de uma FK).
+        await db.sequelize.query('ALTER TABLE aulas DROP CONSTRAINT aulas_turma_id_fkey');
+        await db.sequelize.query('ALTER TABLE aulas ADD CONSTRAINT aulas_turma_id_fkey FOREIGN KEY (turma_id) REFERENCES turmas (id) ON DELETE SET NULL ON UPDATE CASCADE');
+        console.log('Tabela aulas ajustada: excluir a turma agora deixa as aulas "Sem turma".');
+    }
 }
 
 db.sequelize.sync().then(async () => {
-    await adicionarColunasDoAviso();
+    await ajustarTabelaAulas();
     // findOrCreate procura um registro com o where; se não existir, cria com where + defaults.
     // Assim o primeiro admin é criado só uma vez, e não a cada vez que o servidor sobe.
     // Login inicial: admin@admin.com com a senha da variável ADMIN_SENHA do .env.

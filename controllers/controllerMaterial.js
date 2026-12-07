@@ -11,7 +11,8 @@ async function listaAulas(aulaAtualId) {
     });
     return aulas.map(a => ({
         id: a.id,
-        nome: a.turma.nome + ' - ' + a.titulo,
+        // a.turma é null quando a turma da aula foi excluída (a aula ficou "Sem turma")
+        nome: (a.turma ? a.turma.nome : 'Sem turma') + ' - ' + a.titulo,
         selecionado: a.id == aulaAtualId
     }));
 }

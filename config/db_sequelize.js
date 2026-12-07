@@ -35,9 +35,10 @@ db.Turma.belongsTo(db.Usuario, { foreignKey: 'professora_id', as: 'professora', 
 
 // 1:N - Turma -> Aulas: uma turma tem várias aulas; cada aula pertence a uma turma.
 // Mesma ideia do relacionamento acima, agora pela FK turma_id.
-//   onDelete: 'CASCADE' -> excluir a turma exclui as aulas dela.
-db.Turma.hasMany(db.Aula, { foreignKey: 'turma_id', as: 'aulas', onDelete: 'CASCADE' });
-db.Aula.belongsTo(db.Turma, { foreignKey: 'turma_id', as: 'turma', onDelete: 'CASCADE' });
+//   onDelete: 'SET NULL' -> excluir a turma NÃO apaga as aulas: o banco coloca turma_id = null
+//   e a aula fica "Sem turma" (as aulas e os materiais são conteúdo da professora e podem ser reaproveitados).
+db.Turma.hasMany(db.Aula, { foreignKey: 'turma_id', as: 'aulas', onDelete: 'SET NULL' });
+db.Aula.belongsTo(db.Turma, { foreignKey: 'turma_id', as: 'turma', onDelete: 'SET NULL' });
 
 // 1:N - Aula -> Materiais: uma aula tem vários materiais; cada material pertence a uma aula.
 //   onDelete: 'CASCADE' -> excluir a aula exclui os materiais dela.

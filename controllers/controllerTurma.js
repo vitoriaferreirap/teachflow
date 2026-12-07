@@ -97,8 +97,9 @@ module.exports = {
     },
     async getDelete(req, res) {
         try {
-            // destroy faz o DELETE. Por causa do onDelete: 'CASCADE', o banco também apaga
-            // os registros filhos da turma (aulas, materiais e matrículas, nas próximas etapas).
+            // destroy faz o DELETE. O banco aplica as regras das chaves estrangeiras:
+            //   matrículas da turma -> apagadas (CASCADE);
+            //   aulas da turma -> ficam com turma_id = null, "Sem turma" (SET NULL). Os materiais continuam nas aulas.
             await db.Turma.destroy({ where: { id: req.params.id } });
         } catch (err) {
             console.log(err);

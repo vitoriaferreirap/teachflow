@@ -22,7 +22,7 @@
                     <td class="font-weight-bold"><a href="{{url}}" target="_blank" rel="noopener">{{titulo}}</a></td>
                     <td><span class="badge badge-{{tipo}}">{{tipo}}</span></td>
                     <td>{{aula.titulo}}</td>
-                    <td class="texto-suave">{{aula.turma.nome}}</td>
+                    <td class="texto-suave">{{#if aula.turma}}{{aula.turma.nome}}{{else}}<span class="badge badge-sem-turma">Sem turma</span>{{/if}}</td>
                     <td class="coluna-acoes">
                         <a href="{{url}}" target="_blank" rel="noopener" class="btn btn-sm btn-light">Abrir</a>
                         <a href="/materialUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>

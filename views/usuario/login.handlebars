@@ -66,6 +66,26 @@
                     <div class="recurso"><i class="bi bi-shield-lock icone-redondo verde"></i>
                         <h5>Segurança</h5><p>Senhas guardadas com criptografia e permissões conferidas em cada página.</p></div>
                 </div>
+                {{!-- Bloco largo: as classes recurso + perfil-card juntas dão a borda dos recursos e a lista com ✓ dos perfis --}}
+                <div class="col-12 mb-4">
+                    <div class="recurso perfil-card"><i class="bi bi-database icone-redondo rosa"></i>
+                        <h5>Banco de dados</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul>
+                                    <li><i class="bi bi-check2"></i> 5 tabelas: usuários, turmas, aulas, materiais e matrículas</li>
+                                    <li><i class="bi bi-check2"></i> N:N: alunos ↔ turmas, pela tabela de matrículas</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul>
+                                    <li><i class="bi bi-check2"></i> 1:N: professora → turmas, turma → aulas, aula → materiais</li>
+                                    <li><i class="bi bi-check2"></i> Excluir uma turma não apaga as aulas: elas ficam "Sem turma"</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -127,6 +147,17 @@
                         </ul>
                     </div>
                 </div>
+                <div class="col-12 mb-4">
+                    <div class="perfil-card">
+                        <div class="perfil-topo aluno"><i class="bi bi-shield-lock"></i></div>
+                        <h5>Segurança</h5>
+                        <ul>
+                            <li><i class="bi bi-check2"></i> Login com sessão no MVC e com token JWT na API</li>
+                            <li><i class="bi bi-check2"></i> Senhas criptografadas com bcrypt</li>
+                            <li><i class="bi bi-check2"></i> Permissões verificadas por middleware no servidor, antes do controller (não só escondendo botões)</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -148,6 +179,29 @@
                 </div>
                 <a href="/api-docs" class="btn btn-light btn-lg"><i class="bi bi-code-slash"></i> Ver a documentação da API</a>
             </div>
+
+            {{!-- As duas formas de acessar o sistema. passo + perfil-card: fundo dos passos e lista com ✓ dos perfis --}}
+            <div class="row mt-4">
+                <div class="col-md-6 mb-4">
+                    <div class="passo perfil-card"><i class="bi bi-window icone-redondo indigo mb-3"></i>
+                        <h5>MVC (Entrega 1)</h5>
+                        <ul>
+                            <li><i class="bi bi-check2"></i> O servidor devolve a tela pronta (<code>res.render</code>)</li>
+                            <li><i class="bi bi-check2"></i> Login com sessão</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="passo perfil-card"><i class="bi bi-braces icone-redondo verde mb-3"></i>
+                        <h5>API REST (Entrega 2)</h5>
+                        <ul>
+                            <li><i class="bi bi-check2"></i> Devolve só os dados em JSON (<code>res.json</code>)</li>
+                            <li><i class="bi bi-check2"></i> Acesso com token JWT</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <p class="texto-suave text-center mb-0"><i class="bi bi-link-45deg"></i> As duas usam o mesmo banco, os mesmos models e as mesmas permissões.</p>
         </section>
 
         <footer class="landing-rodape">TeachFlow · Programação para Web 2 · 2026</footer>

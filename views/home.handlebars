@@ -65,7 +65,7 @@
             <div class="folhinha"><span>{{mes}}</span><strong>{{dia}}</strong></div>
             <div class="flex-grow-1">
                 <div class="font-weight-bold">{{titulo}}</div>
-                <small class="texto-suave"><i class="bi bi-easel"></i> {{turma.nome}}</small>
+                <small class="texto-suave"><i class="bi bi-easel"></i> {{#if turma}}{{turma.nome}}{{else}}Sem turma{{/if}}</small>
             </div>
             <i class="bi bi-chevron-right texto-suave"></i>
         </a>

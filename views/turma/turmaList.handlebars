@@ -22,7 +22,7 @@
                     <td>{{professora.nome}}</td>
                     <td class="coluna-acoes">
                         <a href="/turmaUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
-                        <a href="/turmaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta turma? As aulas, materiais e matrículas dela também serão excluídos.')"><i class="bi bi-trash"></i> Excluir</a>
+                        <a href="/turmaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta turma? As matrículas dela serão excluídas. As aulas e os materiais continuam, como Sem turma.')"><i class="bi bi-trash"></i> Excluir</a>
                     </td>
                 </tr>
                 {{else}}

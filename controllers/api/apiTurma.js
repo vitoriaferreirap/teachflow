@@ -59,7 +59,7 @@ module.exports = {
     },
     async excluir(req, res) {
         try {
-            // CASCADE: apaga também as aulas, os materiais e as matrículas da turma.
+            // Matrículas da turma: apagadas (CASCADE). Aulas: ficam com turma_id = null (SET NULL), com os materiais.
             const apagados = await db.Turma.destroy({ where: { id: req.params.id } });
             if (!apagados) return res.status(404).json({ erro: 'Turma não encontrada.' });
             res.status(204).end();

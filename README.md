@@ -91,7 +91,7 @@ usuarios (id, nome, email único, senha [hash], perfil)
 turmas (id, nome, descricao, professora_id) ◄─ matriculas (id, aluno_id, turma_id) ─► usuarios (alunos)
    │ 1:N  (turma_id)
    ▼
-aulas (id, titulo, descricao, data, turma_id, data_anterior, confirmados, recusados)
+aulas (id, titulo, descricao, data, turma_id (pode ser null = "Sem turma"), data_anterior, confirmados, recusados)
    │ 1:N  (aula_id)
    ▼
 materiais (id, titulo, tipo [pdf|video], url, aula_id)
@@ -104,8 +104,17 @@ materiais (id, titulo, tipo [pdf|video], url, aula_id)
 | Aula → Materiais | 1:N | `Aula.hasMany(Material)` / `Material.belongsTo(Aula)` |
 | Alunos ↔ Turmas | **N:N** | `Usuario.belongsToMany(Turma, { through: Matricula })` e o inverso |
 
-- **Exclusão em cascata** (`onDelete: 'CASCADE'`): excluir uma turma apaga as aulas, os materiais e as
-  matrículas dela; excluir um usuário apaga as turmas (se for professora) e as matrículas (se for aluno).
+- **Regras de exclusão** (definidas nas associações, com `onDelete`, e aplicadas pelo próprio banco):
+
+  | Excluir | O que acontece | Regra |
+  |---|---|---|
+  | Turma | As **matrículas** da turma são apagadas. As **aulas não são apagadas**: ficam com `turma_id = null` e aparecem como **"Sem turma"**, com os materiais. A professora pode editar a aula e vinculá-la a outra turma. | matrículas: `CASCADE`; aulas: `SET NULL` |
+  | Professora | As turmas dela são apagadas; com isso, as matrículas dessas turmas também, e as aulas ficam "Sem turma". | turmas: `CASCADE` |
+  | Aluno | As matrículas dele são apagadas. As turmas e aulas continuam. | `CASCADE` |
+  | Aula | Os materiais dela são apagados. | `CASCADE` |
+
+  Criar ou editar uma aula sempre exige uma turma (no MVC e na API). A aula só fica "Sem turma" quando a
+  turma dela é excluída.
 - **Matrícula única:** um índice único em `(aluno_id, turma_id)` impede matricular o mesmo aluno duas vezes
   na mesma turma.
 
@@ -122,8 +131,14 @@ Quando a professora muda a **data** de uma aula, os alunos da turma recebem um a
   coloca na certa. Se o aluno mudar de ideia, a resposta nova substitui a anterior.
 - **Onde aparece:** na lista de aulas da professora (confirmaram / não podem / sem resposta, com botão para
   encerrar), no painel do aluno (avisos sem resposta) e na página da turma (botões de resposta).
-- **Banco já existente:** ao subir o servidor, a função `adicionarColunasDoAviso()` em `routers/route.js`
-  adiciona as 3 colunas na tabela `aulas` se elas ainda não existirem, sem apagar dados.
+- **Troca de turma:** se a aula muda de turma (por exemplo, uma aula "Sem turma" vinculada a uma turma nova),
+  o hook apaga o aviso, porque ele era para os alunos da turma antiga.
+- **Turma excluída:** quem põe `turma_id = null` é o próprio banco (`ON DELETE SET NULL`), então o hook não roda.
+  A aula mantém o aviso, que aparece na lista como "Sem turma" e sem alunos (as matrículas foram apagadas).
+  A professora pode encerrá-lo, ou ele some sozinho quando a aula for vinculada a outra turma.
+- **Banco já existente:** ao subir o servidor, a função `ajustarTabelaAulas()` em `routers/route.js`
+  adiciona as 3 colunas do aviso e troca a regra da chave `aulas.turma_id` de `CASCADE` para `SET NULL`,
+  só se ainda for preciso e sem apagar dados.
 
 ## Perfis e permissões
 
@@ -188,7 +203,8 @@ tests/                  testes unitários (node:test); tests/api/ para a API
 6. **Remarcação:** como professora, edite a aula da turma A e mude a data. Na lista de aulas aparece o
    aviso com "Sem resposta". Entre como o aluno 1: o aviso aparece no painel e na turma. Clique em "Confirmo"
    e volte como professora para ver o nome dele em "Confirmaram".
-7. **Cascata:** como professora, exclua a turma A. As aulas, os materiais e as matrículas dela somem.
+7. **Exclusão de turma:** como professora, exclua a turma A. As matrículas dela somem, mas as aulas continuam
+   na lista como **"Sem turma"**, com os materiais. Edite uma delas, escolha a turma B e salve: ela volta a ter turma.
 
 **API (Entrega 2)**, em `http://localhost:8081/api-docs`:
 

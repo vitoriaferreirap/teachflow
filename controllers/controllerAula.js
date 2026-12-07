@@ -9,6 +9,9 @@ async function listaTurmas(turmaAtualId) {
     return turmas.map(t => ({ id: t.id, nome: t.nome, selecionado: t.id == turmaAtualId }));
 }
 
+// A aula pode ficar sem turma (quando a turma é excluída), mas criar e editar sempre exigem uma turma.
+const ERRO_TURMA = 'Escolha uma turma para a aula.';
+
 // Converte '2026-12-06' (formato do banco) em '06/12/2026' para mostrar na tela.
 function formatarData(data) {
     return data ? data.split('-').reverse().join('/') : '';
@@ -28,7 +31,8 @@ async function listaAvisos() {
         order: [['data', 'ASC']]
     });
     return remarcadas.map(aula => {
-        const alunos = aula.turma.alunos;
+        // Aula "Sem turma" (turma excluída): não há alunos para responder; a professora pode encerrar o aviso.
+        const alunos = aula.turma ? aula.turma.alunos : [];
         // includes() confere se o id do aluno está na lista de ids
         const confirmaram = alunos.filter(a => aula.confirmados.includes(a.id)).map(a => a.nome);
         const recusaram = alunos.filter(a => aula.recusados.includes(a.id)).map(a => a.nome);
@@ -36,7 +40,7 @@ async function listaAvisos() {
         return {
             id: aula.id,
             titulo: aula.titulo,
-            turma: aula.turma.nome,
+            turma: aula.turma ? aula.turma.nome : 'Sem turma',
             de: formatarData(aula.data_anterior),
             para: formatarData(aula.data),
             confirmaram, recusaram, pendentes
@@ -56,6 +60,9 @@ module.exports = {
     async postCreate(req, res) {
         try {
             const { titulo, descricao, data, turma_id } = req.body;
+            if (!turma_id) {
+                return res.render('aula/aulaCreate', { erro: ERRO_TURMA, aula: req.body, turmas: await listaTurmas() });
+            }
             // create() faz o INSERT. turma_id é a chave estrangeira que liga a aula à turma.
             await db.Aula.create({ titulo, descricao, data, turma_id });
             res.redirect('/aulaList');
@@ -103,6 +110,10 @@ module.exports = {
             const { id, titulo, descricao, data, turma_id } = req.body;
             // Busca a aula primeiro e altera pela instância (aula.update): assim o hook beforeUpdate
             // do model consegue comparar a data nova com a antiga e criar o aviso de remarcação.
+            // Uma aula "Sem turma" pode ser vinculada a outra turma aqui, mas não dá para salvar sem turma.
+            if (!turma_id) {
+                return res.render('aula/aulaUpdate', { erro: ERRO_TURMA, aula: req.body, turmas: await listaTurmas() });
+            }
             const aula = await db.Aula.findByPk(id);
             if (!aula) return res.redirect('/aulaList');
             await aula.update({ titulo, descricao, data, turma_id });

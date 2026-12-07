@@ -28,6 +28,9 @@
                 <div class="form-group col-md-7">
                     <label for="inputTurma">Turma</label>
                     <select class="form-control" id="inputTurma" name="turma_id" required>
+                        {{!-- Aula sem turma (a turma foi excluída): a primeira opção fica marcada e obriga a escolher uma.
+                              disabled: essa opção não pode ser enviada; required faz o navegador pedir outra. --}}
+                        {{#unless aula.turma_id}}<option value="" selected disabled>Sem turma, escolha uma turma</option>{{/unless}}
                         {{#each turmas}}
                         <option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>
                         {{/each}}

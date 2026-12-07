@@ -6,6 +6,9 @@ const pegarCampos = require('./pegarCampos');
 
 const INCLUIR_TURMA = { model: db.Turma, as: 'turma', attributes: ['id', 'nome'] };
 const CAMPOS = ['titulo', 'descricao', 'data', 'turma_id'];
+// No banco turma_id aceita null (a aula fica sem turma quando a turma é excluída),
+// mas pela API não dá para criar uma aula sem turma nem tirar a turma de uma aula.
+const ERRO_TURMA = { erro: 'Dados inválidos.', detalhes: ['turma_id é obrigatório'] };
 
 module.exports = {
     async listar(req, res) {
@@ -29,6 +32,7 @@ module.exports = {
     },
     async criar(req, res) {
         try {
+            if (!req.body.turma_id) return res.status(400).json(ERRO_TURMA);
             const aula = await db.Aula.create(pegarCampos(req.body, CAMPOS));
             res.status(201).json(aula);
         } catch (err) {
@@ -37,6 +41,8 @@ module.exports = {
     },
     async atualizar(req, res) {
         try {
+            // 'turma_id' in req.body: o campo foi enviado. Se veio vazio ou null, recusa (400).
+            if ('turma_id' in req.body && !req.body.turma_id) return res.status(400).json(ERRO_TURMA);
             const aula = await db.Aula.findByPk(req.params.id);
             if (!aula) return res.status(404).json({ erro: 'Aula não encontrada.' });
             await aula.update(pegarCampos(req.body, CAMPOS));

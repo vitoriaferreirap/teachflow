@@ -59,7 +59,8 @@
                     <td><span class="aula-data">{{dataFormatada}}</span>{{#if data_anterior}} <span class="badge badge-remarcada">remarcada</span>{{/if}}</td>
                     <td class="font-weight-bold">{{titulo}}</td>
                     <td class="texto-suave">{{descricao}}</td>
-                    <td>{{turma.nome}}</td>
+                    {{!-- turma é null quando a turma foi excluída: a aula fica "Sem turma" --}}
+                    <td>{{#if turma}}{{turma.nome}}{{else}}<span class="badge badge-sem-turma">Sem turma</span>{{/if}}</td>
                     <td class="coluna-acoes">
                         <a href="/aulaUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
                         <a href="/aulaDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir esta aula? Os materiais dela também serão excluídos.')"><i class="bi bi-trash"></i> Excluir</a>

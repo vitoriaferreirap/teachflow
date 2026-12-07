@@ -19,7 +19,9 @@ module.exports = (sequelize, Sequelize) => {
         },
         turma_id: {
             // Chave estrangeira (FK): id da turma a que a aula pertence.
-            type: Sequelize.INTEGER, allowNull: false
+            // allowNull: true porque, se a turma for excluída, o banco põe null aqui (ON DELETE SET NULL)
+            // e a aula fica "Sem turma". Criar e editar pelos controllers continua exigindo uma turma.
+            type: Sequelize.INTEGER, allowNull: true
         },
 
         // ===== Aviso de remarcação =====
@@ -48,6 +50,15 @@ module.exports = (sequelize, Sequelize) => {
                     // previous('data') devolve o valor que estava no banco antes da alteração.
                     aula.data_anterior = aula.previous('data');
                     // Nova remarcação: as respostas antigas não valem mais, todos voltam a "pendente".
+                    aula.confirmados = [];
+                    aula.recusados = [];
+                }
+                // Mudou de turma: o aviso era para os alunos da turma antiga, então deixa de valer.
+                // (Isso também vale para a aula "Sem turma" que é vinculada a uma turma nova.)
+                // O formulário manda turma_id como texto ("3") e o banco guarda número (3): para o Sequelize
+                // isso já conta como "changed". Por isso compara também com != , que considera "3" igual a 3.
+                if (aula.changed('turma_id') && aula.turma_id != aula.previous('turma_id')) {
+                    aula.data_anterior = null;
                     aula.confirmados = [];
                     aula.recusados = [];
                 }
