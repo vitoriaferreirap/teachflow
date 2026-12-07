@@ -64,11 +64,11 @@ describe('API /api/materiais', () => {
 
     // PUT: atualiza só o tipo.
     test('atualizar muda só o campo enviado', async () => {
-        mock.method(db.Material, 'findByPk', async () => registroEditavel({ id: 1, titulo: 'Verbos', tipo: 'pdf' }));
+        mock.method(db.Material, 'findByPk', async () => registroEditavel({ id: 1, titulo: 'Cifras', tipo: 'pdf' }));
         const res = criarResApi();
         await apiMaterial.atualizar({ params: { id: 1 }, body: { tipo: 'video' } }, res);
         assert.strictEqual(res.corpo.tipo, 'video');
-        assert.strictEqual(res.corpo.titulo, 'Verbos');
+        assert.strictEqual(res.corpo.titulo, 'Cifras');
     });
 
     // DELETE: 204.

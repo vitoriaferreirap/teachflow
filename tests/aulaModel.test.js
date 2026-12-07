@@ -3,7 +3,7 @@ const { describe, test } = require('node:test');
 const assert = require('node:assert');
 const db = require('../config/db_sequelize');
 
-const valida = { titulo: 'Present Simple', descricao: 'Verbos no presente', data: '2026-12-06', turma_id: 1 };
+const valida = { titulo: 'Acordes básicos', descricao: 'Dó, Ré e Mi maiores', data: '2026-12-06', turma_id: 1 };
 
 describe('Model Aula', () => {
 

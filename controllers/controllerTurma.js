@@ -20,7 +20,7 @@ async function ehProfessora(id) {
     const usuario = await db.Usuario.findOne({ where: { id: id, perfil: 'professora' } });
     return usuario != null;
 }
-const ERRO_PROFESSORA = 'A responsável pela turma precisa ser um usuário com perfil professora.';
+const ERRO_PROFESSORA = 'O(a) responsável pela turma precisa ser um usuário com perfil professor(a).';
 
 module.exports = {
     async getCreate(req, res) {

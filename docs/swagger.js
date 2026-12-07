@@ -59,11 +59,11 @@ const documentacao = {
         title: 'TeachFlow - API REST (Entrega 2)',
         version: '1.0.0',
         description:
-            'API do sistema de aulas de inglês: usuários, turmas, aulas, materiais e matrículas.\n\n' +
+            'API do TeachFlow, plataforma para professores autônomos (de qualquer matéria): usuários, turmas, aulas, materiais e matrículas.\n\n' +
             '**Autenticação:** faça `POST /login` com email e senha. A resposta traz um `token` (JWT, válido por 2 horas). ' +
             'Clique em **Authorize** (cadeado) e cole o token: ele será enviado em todas as rotas no cabeçalho ' +
             '`Authorization: Bearer <token>`.\n\n' +
-            '**Perfis:** `admin` (dono da plataforma: todos os usuários e tudo o mais), `professora` (cliente da plataforma: os próprios alunos, turmas, aulas, materiais e matrículas) e `aluno` (vê as próprias turmas, aulas e materiais e responde aos avisos de remarcação de aula).\n\n' +
+            '**Perfis:** `admin` (dono da plataforma: todos os usuários e tudo o mais), `professora` (nas telas aparece como "Professor(a)"; cliente da plataforma: os próprios alunos, turmas, aulas, materiais e matrículas) e `aluno` (vê as próprias turmas, aulas e materiais e responde aos avisos de remarcação de aula).\n\n' +
             '**Formato dos erros:** `{ "erro": "mensagem", "detalhes": ["..."] }`.'
     },
     servers: [{ url: '/api' }],
@@ -143,16 +143,16 @@ const documentacao = {
             Usuario: { type: 'object', description: 'A senha nunca é devolvida.', properties: { id: { type: 'integer', example: 2 }, nome: { type: 'string', example: 'Ana' }, email: { type: 'string', example: 'ana@email.com' }, perfil: { type: 'string', enum: ['admin', 'professora', 'aluno'] }, createdAt: { type: 'string', format: 'date-time' }, updatedAt: { type: 'string', format: 'date-time' } } },
             UsuarioEntrada: { type: 'object', required: ['nome', 'email', 'senha', 'perfil'], description: 'No PUT, todos os campos são opcionais; a senha só muda se for enviada.', properties: { nome: { type: 'string', example: 'Ana' }, email: { type: 'string', example: 'ana@email.com' }, senha: { type: 'string', example: 'abc123' }, perfil: { type: 'string', enum: ['admin', 'professora', 'aluno'] } } },
 
-            Turma: { type: 'object', properties: { id: { type: 'integer', example: 1 }, nome: { type: 'string', example: 'Inglês Básico' }, descricao: { type: 'string', nullable: true, example: 'Turma da manhã' }, professora_id: { type: 'integer', example: 2 }, professora: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' }, email: { type: 'string' } } } } },
-            TurmaEntrada: { type: 'object', required: ['nome', 'professora_id'], properties: { nome: { type: 'string', example: 'Inglês Básico' }, descricao: { type: 'string', example: 'Turma da manhã' }, professora_id: { type: 'integer', example: 2, description: 'Id de um usuário com perfil professora' } } },
+            Turma: { type: 'object', properties: { id: { type: 'integer', example: 1 }, nome: { type: 'string', example: 'Violão Iniciante' }, descricao: { type: 'string', nullable: true, example: 'Turma da manhã' }, professora_id: { type: 'integer', example: 2 }, professora: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' }, email: { type: 'string' } } } } },
+            TurmaEntrada: { type: 'object', required: ['nome', 'professora_id'], properties: { nome: { type: 'string', example: 'Violão Iniciante' }, descricao: { type: 'string', example: 'Turma da manhã' }, professora_id: { type: 'integer', example: 2, description: 'Id de um usuário com perfil professora' } } },
             TurmaCompleta: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' }, descricao: { type: 'string' }, professora: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' } } }, aulas: { type: 'array', items: { allOf: [ref('Aula'), { type: 'object', properties: { materiais: { type: 'array', items: ref('Material') } } }] } } } },
 
-            Aula: { type: 'object', properties: { id: { type: 'integer', example: 1 }, titulo: { type: 'string', example: 'Present Simple' }, descricao: { type: 'string', nullable: true }, data: { type: 'string', format: 'date', example: '2026-12-06' }, turma_id: { type: 'integer', nullable: true, example: 1, description: 'null = aula "Sem turma" (a turma dela foi excluída)' }, data_anterior: { type: 'string', format: 'date', nullable: true, description: 'Preenchida quando a data foi alterada (aviso de remarcação). null = sem aviso.' }, confirmados: { type: 'array', items: { type: 'integer' }, description: 'Ids dos alunos que confirmaram a nova data' }, recusados: { type: 'array', items: { type: 'integer' }, description: 'Ids dos alunos que não podem na nova data' }, turma: { type: 'object', nullable: true, description: 'null quando a aula está "Sem turma"', properties: { id: { type: 'integer' }, nome: { type: 'string' } } } } },
+            Aula: { type: 'object', properties: { id: { type: 'integer', example: 1 }, titulo: { type: 'string', example: 'Acordes básicos' }, descricao: { type: 'string', nullable: true }, data: { type: 'string', format: 'date', example: '2026-12-06' }, turma_id: { type: 'integer', nullable: true, example: 1, description: 'null = aula "Sem turma" (a turma dela foi excluída)' }, data_anterior: { type: 'string', format: 'date', nullable: true, description: 'Preenchida quando a data foi alterada (aviso de remarcação). null = sem aviso.' }, confirmados: { type: 'array', items: { type: 'integer' }, description: 'Ids dos alunos que confirmaram a nova data' }, recusados: { type: 'array', items: { type: 'integer' }, description: 'Ids dos alunos que não podem na nova data' }, turma: { type: 'object', nullable: true, description: 'null quando a aula está "Sem turma"', properties: { id: { type: 'integer' }, nome: { type: 'string' } } } } },
             RespostaAviso: { type: 'object', required: ['aula_id', 'resposta'], properties: { aula_id: { type: 'integer', example: 5 }, resposta: { type: 'string', enum: ['confirmo', 'nao_posso'] } } },
-            AulaEntrada: { type: 'object', required: ['titulo', 'data', 'turma_id'], description: 'turma_id é obrigatório: no POST precisa ser enviado e no PUT não pode ser null (400). Uma aula "Sem turma" volta a ter turma com um PUT enviando turma_id. Se um PUT mudar a data, a aula ganha um aviso de remarcação (data_anterior) e os alunos da turma precisam responder. Se um PUT mudar a turma, o aviso de remarcação é apagado (ele era para os alunos da turma antiga).', properties: { titulo: { type: 'string', example: 'Present Simple' }, descricao: { type: 'string', example: 'Verbos no presente' }, data: { type: 'string', format: 'date', example: '2026-12-06' }, turma_id: { type: 'integer', example: 1 } } },
+            AulaEntrada: { type: 'object', required: ['titulo', 'data', 'turma_id'], description: 'turma_id é obrigatório: no POST precisa ser enviado e no PUT não pode ser null (400). Uma aula "Sem turma" volta a ter turma com um PUT enviando turma_id. Se um PUT mudar a data, a aula ganha um aviso de remarcação (data_anterior) e os alunos da turma precisam responder. Se um PUT mudar a turma, o aviso de remarcação é apagado (ele era para os alunos da turma antiga).', properties: { titulo: { type: 'string', example: 'Acordes básicos' }, descricao: { type: 'string', example: 'Dó, Ré, Mi, Fá e Sol maiores' }, data: { type: 'string', format: 'date', example: '2026-12-06' }, turma_id: { type: 'integer', example: 1 } } },
 
-            Material: { type: 'object', properties: { id: { type: 'integer', example: 1 }, titulo: { type: 'string', example: 'Lista de verbos' }, tipo: { type: 'string', enum: ['pdf', 'video'] }, url: { type: 'string', example: 'https://exemplo.com/verbos.pdf' }, aula_id: { type: 'integer', example: 1 } } },
-            MaterialEntrada: { type: 'object', required: ['titulo', 'tipo', 'url', 'aula_id'], properties: { titulo: { type: 'string', example: 'Lista de verbos' }, tipo: { type: 'string', enum: ['pdf', 'video'] }, url: { type: 'string', example: 'https://exemplo.com/verbos.pdf', description: 'Precisa ser um link válido' }, aula_id: { type: 'integer', example: 1 } } },
+            Material: { type: 'object', properties: { id: { type: 'integer', example: 1 }, titulo: { type: 'string', example: 'Cifras da aula' }, tipo: { type: 'string', enum: ['pdf', 'video'] }, url: { type: 'string', example: 'https://exemplo.com/cifras.pdf' }, aula_id: { type: 'integer', example: 1 } } },
+            MaterialEntrada: { type: 'object', required: ['titulo', 'tipo', 'url', 'aula_id'], properties: { titulo: { type: 'string', example: 'Cifras da aula' }, tipo: { type: 'string', enum: ['pdf', 'video'] }, url: { type: 'string', example: 'https://exemplo.com/cifras.pdf', description: 'Precisa ser um link válido' }, aula_id: { type: 'integer', example: 1 } } },
 
             Matricula: { type: 'object', properties: { id: { type: 'integer', example: 1 }, aluno_id: { type: 'integer', example: 3 }, turma_id: { type: 'integer', example: 1 }, aluno: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' }, email: { type: 'string' } } }, turma: { type: 'object', properties: { id: { type: 'integer' }, nome: { type: 'string' } } } } },
             MatriculaEntrada: { type: 'object', required: ['aluno_id', 'turma_id'], properties: { aluno_id: { type: 'integer', example: 3, description: 'Id de um usuário com perfil aluno' }, turma_id: { type: 'integer', example: 1 } } }
@@ -160,23 +160,23 @@ const documentacao = {
     }
 };
 
-// Usuários: a professora só gerencia alunos. As descrições geradas pelo crud() ganham essa regra,
-// e o 403 das rotas com {id} explica o caso da professora (middleware podeGerenciarUsuario).
-const REGRA_PROFESSORA = ' A professora só lista, cadastra, vê, edita e exclui usuários com perfil aluno: no cadastro e na edição feitos por ela, o perfil enviado é ignorado e o servidor grava "aluno".';
+// Usuários: o(a) professor(a) (perfil professora) só gerencia alunos. As descrições geradas pelo crud() ganham essa regra,
+// e o 403 das rotas com {id} explica o caso do(a) professor(a) (middleware podeGerenciarUsuario).
+const REGRA_PROFESSORA = ' O(a) professor(a) (perfil professora) só lista, cadastra, vê, edita e exclui usuários com perfil aluno: no cadastro e na edição feitos por ele(a), o perfil enviado é ignorado e o servidor grava "aluno".';
 for (const caminho of ['/usuarios', '/usuarios/{id}']) {
     for (const operacao of Object.values(documentacao.paths[caminho])) {
         operacao.description += '.' + REGRA_PROFESSORA;
     }
 }
 for (const metodo of ['get', 'put', 'delete']) {
-    documentacao.paths['/usuarios/{id}'][metodo].responses[403] = erro('Perfil sem permissão, ou professora tentando acessar um admin ou uma professora');
+    documentacao.paths['/usuarios/{id}'][metodo].responses[403] = erro('Perfil sem permissão, ou professor(a) tentando acessar um admin ou outro(a) professor(a)');
 }
 
 // A exclusão de turma tem uma regra própria, então a descrição gerada pelo crud() ganha um complemento.
 documentacao.paths['/turmas/{id}'].delete.description +=
     '. As matrículas da turma são excluídas junto (CASCADE). As aulas NÃO são excluídas: ficam com turma_id = null ("Sem turma"), com os materiais, e podem ser vinculadas a outra turma pelo PUT /aulas/{id}.';
 documentacao.paths['/usuarios/{id}'].delete.description +=
-    ' Ao excluir uma professora, as turmas dela são excluídas (e as aulas dessas turmas ficam "Sem turma"). Ao excluir um aluno, as matrículas dele são excluídas.';
+    ' Ao excluir um(a) professor(a), as turmas dele(a) são excluídas (e as aulas dessas turmas ficam "Sem turma"). Ao excluir um aluno, as matrículas dele são excluídas.';
 
 // O 500 pode acontecer em qualquer rota (o responderErro.js devolve 500 para erros inesperados).
 // Em vez de repetir em cada rota, este laço passa por todas as rotas (paths) e por todos os

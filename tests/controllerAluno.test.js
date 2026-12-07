@@ -46,7 +46,7 @@ describe('Área do aluno', () => {
     test('getTurma mostra as aulas e materiais da turma', async () => {
         const findByPk = mock.method(db.Turma, 'findByPk', async () => registroFalso({
             id: 3, nome: 'Básico', professora: { nome: 'Ana' },
-            aulas: [{ id: 1, titulo: 'Present Simple', data: '2026-12-06', materiais: [{ titulo: 'Verbos', tipo: 'pdf' }] }]
+            aulas: [{ id: 1, titulo: 'Acordes básicos', data: '2026-12-06', materiais: [{ titulo: 'Cifras', tipo: 'pdf' }] }]
         }));
         const res = criarRes();
         await controllerAluno.getTurma({ params: { id: '3' }, session: { usuarioId: 10, perfil: 'aluno' } }, res);
@@ -56,7 +56,7 @@ describe('Área do aluno', () => {
         assert.strictEqual(include[1].include.as, 'materiais');
         assert.strictEqual(res.view, 'aluno/turmaDetalhe');
         assert.strictEqual(res.dados.turma.aulas[0].dataFormatada, '06/12/2026');
-        assert.strictEqual(res.dados.turma.aulas[0].materiais[0].titulo, 'Verbos');
+        assert.strictEqual(res.dados.turma.aulas[0].materiais[0].titulo, 'Cifras');
     });
 
     // Se a turma não existir, volta para Minhas turmas.

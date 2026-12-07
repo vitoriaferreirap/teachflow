@@ -1,6 +1,7 @@
-# TeachFlow — Sistema de Aulas de Inglês
+# TeachFlow — Plataforma para Professores Autônomos
 
-Sistema web para uma professora de inglês organizar suas turmas. Ela cadastra alunos, organiza os alunos
+Sistema web para professores autônomos, de qualquer matéria (música, idiomas, reforço escolar...),
+organizarem suas turmas. O(a) professor(a) cadastra alunos, organiza os alunos
 em turmas e publica aulas com materiais (links de PDF ou vídeo). Os alunos fazem login e acessam as aulas
 e os materiais das turmas em que estão matriculados.
 
@@ -99,7 +100,7 @@ materiais (id, titulo, tipo [pdf|video], url, aula_id)
 
 | Relacionamento | Tipo | Sequelize |
 |---|---|---|
-| Professora → Turmas | 1:N | `Usuario.hasMany(Turma)` / `Turma.belongsTo(Usuario, { as: 'professora' })` |
+| Professor(a) → Turmas | 1:N | `Usuario.hasMany(Turma)` / `Turma.belongsTo(Usuario, { as: 'professora' })` |
 | Turma → Aulas | 1:N | `Turma.hasMany(Aula)` / `Aula.belongsTo(Turma)` |
 | Aula → Materiais | 1:N | `Aula.hasMany(Material)` / `Material.belongsTo(Aula)` |
 | Alunos ↔ Turmas | **N:N** | `Usuario.belongsToMany(Turma, { through: Matricula })` e o inverso |
@@ -108,8 +109,8 @@ materiais (id, titulo, tipo [pdf|video], url, aula_id)
 
   | Excluir | O que acontece | Regra |
   |---|---|---|
-  | Turma | As **matrículas** da turma são apagadas. As **aulas não são apagadas**: ficam com `turma_id = null` e aparecem como **"Sem turma"**, com os materiais. A professora pode editar a aula e vinculá-la a outra turma. | matrículas: `CASCADE`; aulas: `SET NULL` |
-  | Professora | As turmas dela são apagadas; com isso, as matrículas dessas turmas também, e as aulas ficam "Sem turma". | turmas: `CASCADE` |
+  | Turma | As **matrículas** da turma são apagadas. As **aulas não são apagadas**: ficam com `turma_id = null` e aparecem como **"Sem turma"**, com os materiais. O(a) professor(a) pode editar a aula e vinculá-la a outra turma. | matrículas: `CASCADE`; aulas: `SET NULL` |
+  | Professor(a) | As turmas dele(a) são apagadas; com isso, as matrículas dessas turmas também, e as aulas ficam "Sem turma". | turmas: `CASCADE` |
   | Aluno | As matrículas dele são apagadas. As turmas e aulas continuam. | `CASCADE` |
   | Aula | Os materiais dela são apagados. | `CASCADE` |
 
@@ -120,7 +121,7 @@ materiais (id, titulo, tipo [pdf|video], url, aula_id)
 
 ## Aviso de remarcação de aula
 
-Quando a professora muda a **data** de uma aula, os alunos da turma recebem um aviso e respondem
+Quando o(a) professor(a) muda a **data** de uma aula, os alunos da turma recebem um aviso e respondem
 "Confirmo" ou "Não posso". A data nova vale na hora.
 
 - **Sem tabela nova:** o aviso fica na própria aula, em 3 campos: `data_anterior` (data antiga; `null` = sem
@@ -129,13 +130,13 @@ Quando a professora muda a **data** de uma aula, os alunos da turma recebem um a
   guarda a data antiga (`previous('data')`) e zera as respostas. Por isso funciona igual no MVC e na API.
 - **Resposta:** o método `aula.responderAviso(alunoId, confirma)` do model tira o aluno das duas listas e o
   coloca na certa. Se o aluno mudar de ideia, a resposta nova substitui a anterior.
-- **Onde aparece:** na lista de aulas da professora (confirmaram / não podem / sem resposta, com botão para
+- **Onde aparece:** na lista de aulas do(a) professor(a) (confirmaram / não podem / sem resposta, com botão para
   encerrar), no painel do aluno (avisos sem resposta) e na página da turma (botões de resposta).
 - **Troca de turma:** se a aula muda de turma (por exemplo, uma aula "Sem turma" vinculada a uma turma nova),
   o hook apaga o aviso, porque ele era para os alunos da turma antiga.
 - **Turma excluída:** quem põe `turma_id = null` é o próprio banco (`ON DELETE SET NULL`), então o hook não roda.
   A aula mantém o aviso, que aparece na lista como "Sem turma" e sem alunos (as matrículas foram apagadas).
-  A professora pode encerrá-lo, ou ele some sozinho quando a aula for vinculada a outra turma.
+  O(a) professor(a) pode encerrá-lo, ou ele some sozinho quando a aula for vinculada a outra turma.
 - **Banco já existente:** ao subir o servidor, a função `ajustarTabelaAulas()` em `routers/route.js`
   adiciona as 3 colunas do aviso e troca a regra da chave `aulas.turma_id` de `CASCADE` para `SET NULL`,
   só se ainda for preciso e sem apagar dados.
@@ -144,10 +145,14 @@ Quando a professora muda a **data** de uma aula, os alunos da turma recebem um a
 
 O sistema funciona como uma plataforma:
 
+> **Nome do perfil:** no código e no banco o valor é `professora` (nome da primeira versão do sistema).
+> Nas telas ele aparece como **"Professor(a)"** (`Usuario.TEXTO_PERFIL`, em
+> [models/relational/usuario.js](models/relational/usuario.js)). A API continua usando `professora`.
+
 - **admin**: dono da plataforma. Gerencia todos os usuários e tem acesso total ao resto. É o único que
-  cadastra professoras e outros admins.
-- **professora**: cliente da plataforma. Gerencia o próprio trabalho: seus alunos, turmas, aulas, materiais
-  e matrículas. Não cria, não edita e não exclui admins nem professoras.
+  cadastra professores e outros admins.
+- **professora** ("Professor(a)" nas telas): cliente da plataforma. Gerencia o próprio trabalho: seus alunos, turmas, aulas, materiais
+  e matrículas. Não cria, não edita e não exclui admins nem outros professores.
 - **aluno**: vê as turmas em que está matriculado, as aulas e os materiais, e responde aos avisos de remarcação.
 
 | Tela | admin | professora | aluno |
@@ -165,15 +170,15 @@ Quem bloqueia o acesso são os **middlewares**, e não o menu (o menu só escond
 - `alunoMatriculado`: o aluno só abre `/minhasTurmas/:id` se tiver uma matrícula nessa turma. Trocar o
   número na URL dá **403**.
 - `podeGerenciarUsuario`: ao abrir, editar ou excluir um usuário, busca o usuário alvo pelo id. O admin
-  passa sempre; a professora só passa se o alvo for **aluno**. Tentar mexer em um admin ou em uma
-  professora (pela URL ou pela API) dá **403**. É o mesmo middleware no MVC e na API.
+  passa sempre; o(a) professor(a) só passa se o alvo for **aluno**. Tentar mexer em um admin ou em outro(a)
+  professor(a) (pela URL ou pela API) dá **403**. É o mesmo middleware no MVC e na API.
 
 Além disso, os controllers aplicam regras de **dado** (não de acesso), mesmo que o formulário seja alterado
 no navegador:
 
-- a responsável por uma turma precisa ter perfil `professora`, e só usuários com perfil `aluno` são matriculados;
-- quando a professora cadastra ou edita um usuário, o servidor grava sempre `perfil: 'aluno'`;
-- a lista de usuários da professora traz só os alunos.
+- o(a) responsável por uma turma precisa ter perfil `professora`, e só usuários com perfil `aluno` são matriculados;
+- quando o(a) professor(a) cadastra ou edita um usuário, o servidor grava sempre `perfil: 'aluno'`;
+- a lista de usuários do(a) professor(a) traz só os alunos.
 
 ## Fluxo de uma requisição
 
@@ -208,19 +213,19 @@ tests/                  testes unitários (node:test); tests/api/ para a API
 
 ## Roteiro de demonstração
 
-1. **Admin** (`admin@admin.com`): crie uma professora e dois alunos. Na lista, a senha não aparece; no banco
+1. **Admin** (`admin@admin.com`): crie um(a) professor(a) e dois alunos. Na lista, a senha não aparece; no banco
    ela está como hash do bcrypt.
-2. **Professora:** no menu aparece "Alunos", e a lista mostra só os alunos. Cadastre um aluno: o perfil já vem
-   travado em "aluno". Depois digite na URL `/usuarioDelete/ID_DE_UMA_PROFESSORA` e veja o **403** do
+2. **Professor(a):** no menu aparece "Alunos", e a lista mostra só os alunos. Cadastre um aluno: o perfil já vem
+   travado em "aluno". Depois digite na URL `/usuarioDelete/ID_DE_OUTRO_PROFESSOR` e veja o **403** do
    `podeGerenciarUsuario`.
-3. Ainda como professora: crie 2 turmas, uma aula e 2 materiais (PDF e vídeo). Matricule o aluno 1 só na
+3. Ainda como professor(a): crie 2 turmas, uma aula e 2 materiais (PDF e vídeo). Matricule o aluno 1 só na
    turma A e tente matriculá-lo de novo, para ver o aviso do índice único.
 4. **Aluno 1:** em "Minhas turmas", ele vê só a turma A. Abra as aulas e um material.
 5. Troque o número na URL para o id da turma B e veja o **403** do `alunoMatriculado`.
-6. **Remarcação:** como professora, edite a aula da turma A e mude a data. Na lista de aulas aparece o
+6. **Remarcação:** como professor(a), edite a aula da turma A e mude a data. Na lista de aulas aparece o
    aviso com "Sem resposta". Entre como o aluno 1: o aviso aparece no painel e na turma. Clique em "Confirmo"
-   e volte como professora para ver o nome dele em "Confirmaram".
-7. **Exclusão de turma:** como professora, exclua a turma A. As matrículas dela somem, mas as aulas continuam
+   e volte como professor(a) para ver o nome dele em "Confirmaram".
+7. **Exclusão de turma:** como professor(a), exclua a turma A. As matrículas dela somem, mas as aulas continuam
    na lista como **"Sem turma"**, com os materiais. Edite uma delas, escolha a turma B e salve: ela volta a ter turma.
 
 **API (Entrega 2)**, em `http://localhost:8081/api-docs`:
@@ -236,12 +241,12 @@ tests/                  testes unitários (node:test); tests/api/ para a API
 
 ## Limitações conhecidas
 
-- A professora não edita a própria conta (ela só gerencia alunos). Para trocar a senha de uma professora,
+- O(a) professor(a) não edita a própria conta (só gerencia alunos). Para trocar a senha de um(a) professor(a),
   quem faz é o admin.
 - A exclusão usa `GET` (por exemplo `/turmaDelete/5`), seguindo o molde da disciplina. Na API REST
   (Entrega 2), a exclusão usa o verbo `DELETE`.
 - Se o admin excluir a própria conta ou mudar o próprio perfil, a sessão atual só se atualiza no próximo login.
-- Se uma professora mudar de perfil, as turmas que já eram dela continuam ligadas a ela.
+- Se um(a) professor(a) mudar de perfil, as turmas que já eram dele(a) continuam ligadas a ele(a).
 
 ## Entrega 2: API REST
 
@@ -306,7 +311,7 @@ Os erros vêm sempre no formato `{ "erro": "mensagem" }`. Os erros de validaçã
 
 ### Fluxo de uma requisição da API
 
-Exemplo: a professora cria uma aula com `POST /api/aulas`.
+Exemplo: o(a) professor(a) cria uma aula com `POST /api/aulas`.
 
 1. **Rota** (`routers/api.js`): `router.post('/aulas', gestao, apiAula.criar)`
 2. **Middleware** `verificarToken`: lê o `Authorization: Bearer`, valida o JWT e guarda o usuário em `req.usuario` (sem token: 401)

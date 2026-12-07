@@ -15,7 +15,7 @@ afterEach(() => mock.restoreAll());
 
 // Monta uma aula como se tivesse vindo do banco (raw: true), sem precisar de banco.
 function aulaDoBanco(dados) {
-    return db.Aula.build({ id: 5, titulo: 'Verb to be', turma_id: 3, data_anterior: null, confirmados: [], recusados: [], ...dados }, { isNewRecord: false, raw: true });
+    return db.Aula.build({ id: 5, titulo: 'Escalas', turma_id: 3, data_anterior: null, confirmados: [], recusados: [], ...dados }, { isNewRecord: false, raw: true });
 }
 
 describe('Model Aula: hook de remarcação', () => {
@@ -33,7 +33,7 @@ describe('Model Aula: hook de remarcação', () => {
     // Mudou só o título: nada de aviso.
     test('mudar outro campo não cria aviso', async () => {
         const aula = aulaDoBanco({ data: '2026-12-08' });
-        aula.set({ titulo: 'Verb to be (revisão)', data: '2026-12-08' });
+        aula.set({ titulo: 'Escalas (revisão)', data: '2026-12-08' });
         await db.Aula.runHooks('beforeUpdate', aula);
         assert.strictEqual(aula.data_anterior, null);
     });
@@ -52,7 +52,7 @@ describe('MVC: avisos na lista de aulas e na área do aluno', () => {
     // A lista de aulas separa os alunos da turma em confirmaram / não podem / sem resposta.
     test('getList monta os avisos com as respostas dos alunos', async () => {
         mock.method(db.Aula, 'findAll', async (opcoes) => opcoes.where ? [{
-            id: 5, titulo: 'Verb to be', data: '2026-12-10', data_anterior: '2026-12-08',
+            id: 5, titulo: 'Escalas', data: '2026-12-10', data_anterior: '2026-12-08',
             confirmados: [10], recusados: [11],
             turma: { nome: 'Básico', alunos: [{ id: 10, nome: 'Bia' }, { id: 11, nome: 'Caio' }, { id: 12, nome: 'Duda' }] }
         }] : []);
@@ -80,7 +80,7 @@ describe('MVC: avisos na lista de aulas e na área do aluno', () => {
     test('getTurma mostra o aviso e a resposta do aluno', async () => {
         mock.method(db.Turma, 'findByPk', async () => registroFalso({
             id: 3, nome: 'Básico', professora: { nome: 'Ana' },
-            aulas: [{ id: 5, titulo: 'Verb to be', data: '2026-12-10', data_anterior: '2026-12-08', confirmados: [10], recusados: [], materiais: [] }]
+            aulas: [{ id: 5, titulo: 'Escalas', data: '2026-12-10', data_anterior: '2026-12-08', confirmados: [10], recusados: [], materiais: [] }]
         }));
         const res = criarRes();
         await controllerAluno.getTurma({ params: { id: '3' }, session: { usuarioId: 10, perfil: 'aluno' } }, res);

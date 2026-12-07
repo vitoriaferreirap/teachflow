@@ -49,7 +49,7 @@ describe('CRUD de turmas', () => {
         await controllerTurma.postCreate({ body: { nome: 'Básico', professora_id: '99' } }, res);
         assert.strictEqual(create.mock.callCount(), 0);
         assert.strictEqual(res.view, 'turma/turmaCreate');
-        assert.match(res.dados.erro, /perfil professora/);
+        assert.match(res.dados.erro, /perfil professor\(a\)/);
     });
 
     // A mesma conferência vale na edição.
@@ -60,7 +60,7 @@ describe('CRUD de turmas', () => {
         await controllerTurma.postUpdate({ body: { id: '5', nome: 'Básico', professora_id: '99' } }, res);
         assert.strictEqual(update.mock.callCount(), 0);
         assert.strictEqual(res.view, 'turma/turmaUpdate');
-        assert.match(res.dados.erro, /perfil professora/);
+        assert.match(res.dados.erro, /perfil professor\(a\)/);
     });
 
     // Se o banco der erro no cadastro, o formulário volta com mensagem e mantém o que foi digitado.

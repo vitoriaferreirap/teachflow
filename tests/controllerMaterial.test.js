@@ -9,8 +9,8 @@ beforeEach(() => {
     mock.method(console, 'log', () => {});
     // Toda tela de formulário busca as aulas (com a turma): simulamos duas.
     mock.method(db.Aula, 'findAll', async () => [
-        { id: 1, titulo: 'Present Simple', turma: { nome: 'Básico' } },
-        { id: 2, titulo: 'Past Simple', turma: { nome: 'Avançado' } }
+        { id: 1, titulo: 'Acordes básicos', turma: { nome: 'Básico' } },
+        { id: 2, titulo: 'Ritmos', turma: { nome: 'Avançado' } }
     ]);
 });
 afterEach(() => mock.restoreAll());
@@ -22,7 +22,7 @@ describe('CRUD de materiais', () => {
         const res = criarRes();
         await controllerMaterial.getCreate({}, res);
         assert.strictEqual(res.view, 'material/materialCreate');
-        assert.deepStrictEqual(res.dados.aulas.map(a => a.nome), ['Básico - Present Simple', 'Avançado - Past Simple']);
+        assert.deepStrictEqual(res.dados.aulas.map(a => a.nome), ['Básico - Acordes básicos', 'Avançado - Ritmos']);
         assert.deepStrictEqual(res.dados.tipos.map(t => t.valor), ['pdf', 'video']);
     });
 
@@ -30,7 +30,7 @@ describe('CRUD de materiais', () => {
     test('postCreate cria o material e redireciona para a lista', async () => {
         const create = mock.method(db.Material, 'create', async () => ({}));
         const res = criarRes();
-        const body = { titulo: 'Verbos', tipo: 'pdf', url: 'https://exemplo.com/v.pdf', aula_id: '1' };
+        const body = { titulo: 'Cifras', tipo: 'pdf', url: 'https://exemplo.com/v.pdf', aula_id: '1' };
         await controllerMaterial.postCreate({ body }, res);
         assert.deepStrictEqual(create.mock.calls[0].arguments[0], body);
         assert.strictEqual(res.redirecionou, '/materialList');
@@ -50,7 +50,7 @@ describe('CRUD de materiais', () => {
     // A listagem usa include aninhado: material -> aula -> turma.
     test('getList busca os materiais com a aula e a turma (include aninhado)', async () => {
         const findAll = mock.method(db.Material, 'findAll', async () => [
-            registroFalso({ id: 1, titulo: 'Verbos', aula: { titulo: 'Present Simple', turma: { nome: 'Básico' } } })
+            registroFalso({ id: 1, titulo: 'Cifras', aula: { titulo: 'Acordes básicos', turma: { nome: 'Básico' } } })
         ]);
         const res = criarRes();
         await controllerMaterial.getList({}, res);

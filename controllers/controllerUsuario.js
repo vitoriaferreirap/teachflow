@@ -6,7 +6,8 @@ const bcrypt = require('bcrypt');
 // Monta a lista de perfis para o <select> dos formulários, marcando o perfil atual
 // como "selecionado" (o Handlebars não compara valores sozinho, então já mandamos pronto).
 function listaPerfis(perfilAtual) {
-    return ['admin', 'professora', 'aluno'].map(p => ({ valor: p, selecionado: p == perfilAtual }));
+    // valor: o que vai para o banco; texto: o que aparece na tela (ex.: 'professora' -> "professor(a)")
+    return ['admin', 'professora', 'aluno'].map(p => ({ valor: p, texto: db.Usuario.TEXTO_PERFIL[p], selecionado: p == perfilAtual }));
 }
 
 module.exports = {
@@ -83,7 +84,10 @@ module.exports = {
                 order: [['nome', 'ASC']]
             });
             // toJSON() transforma cada objeto do Sequelize em um objeto simples, que o Handlebars consegue ler.
-            res.render('usuario/usuarioList', { usuarios: usuarios.map(user => user.toJSON()) });
+            // perfilTexto: o perfil como aparece na tela ("professor(a)" em vez de 'professora')
+            res.render('usuario/usuarioList', {
+                usuarios: usuarios.map(user => ({ ...user.toJSON(), perfilTexto: db.Usuario.TEXTO_PERFIL[user.perfil] }))
+            });
         } catch (err) {
             console.log(err);
             res.redirect('/home');

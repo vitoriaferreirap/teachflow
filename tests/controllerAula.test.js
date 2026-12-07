@@ -26,7 +26,7 @@ describe('CRUD de aulas', () => {
     test('postCreate cria a aula e redireciona para a lista', async () => {
         const create = mock.method(db.Aula, 'create', async () => ({}));
         const res = criarRes();
-        const body = { titulo: 'Present Simple', descricao: 'Verbos', data: '2026-12-06', turma_id: '1' };
+        const body = { titulo: 'Acordes básicos', descricao: 'Cifras', data: '2026-12-06', turma_id: '1' };
         await controllerAula.postCreate({ body }, res);
         assert.deepStrictEqual(create.mock.calls[0].arguments[0], body);
         assert.strictEqual(res.redirecionou, '/aulaList');
@@ -46,7 +46,7 @@ describe('CRUD de aulas', () => {
     test('getList busca as aulas com a turma e formata a data', async () => {
         // findAll é chamado duas vezes: a lista de aulas e os avisos (where com data_anterior). Avisos: nenhum.
         const findAll = mock.method(db.Aula, 'findAll', async (opcoes) => opcoes.where ? [] : [
-            registroFalso({ id: 1, titulo: 'Present Simple', data: '2026-12-06', turma: { nome: 'Básico' } })
+            registroFalso({ id: 1, titulo: 'Acordes básicos', data: '2026-12-06', turma: { nome: 'Básico' } })
         ]);
         const res = criarRes();
         await controllerAula.getList({}, res);
@@ -75,12 +75,12 @@ describe('CRUD de aulas', () => {
     // A edição atualiza só a aula do id enviado no formulário.
     // Busca a aula pelo id e altera pela instância (aula.update), para o hook da remarcação funcionar.
     test('postUpdate busca a aula pelo id e altera pela instância', async () => {
-        const aula = registroEditavel({ id: 4, titulo: 'Present Simple', data: '2026-12-06', turma_id: 1 });
+        const aula = registroEditavel({ id: 4, titulo: 'Acordes básicos', data: '2026-12-06', turma_id: 1 });
         const findByPk = mock.method(db.Aula, 'findByPk', async () => aula);
         const res = criarRes();
-        await controllerAula.postUpdate({ body: { id: '4', titulo: 'Past Simple', descricao: '', data: '2026-12-10', turma_id: '1' } }, res);
+        await controllerAula.postUpdate({ body: { id: '4', titulo: 'Ritmos', descricao: '', data: '2026-12-10', turma_id: '1' } }, res);
         assert.strictEqual(findByPk.mock.calls[0].arguments[0], '4');
-        assert.strictEqual(aula.titulo, 'Past Simple');
+        assert.strictEqual(aula.titulo, 'Ritmos');
         assert.strictEqual(res.redirecionou, '/aulaList');
     });
 

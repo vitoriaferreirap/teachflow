@@ -12,7 +12,7 @@ afterEach(() => mock.restoreAll());
 
 // Monta uma aula como se tivesse vindo do banco (raw: true), sem precisar de banco.
 function aulaDoBanco(dados) {
-    return db.Aula.build({ id: 5, titulo: 'Verb to be', data: '2026-12-10', turma_id: 3, data_anterior: '2026-12-08', confirmados: [10], recusados: [11], ...dados }, { isNewRecord: false, raw: true });
+    return db.Aula.build({ id: 5, titulo: 'Escalas', data: '2026-12-10', turma_id: 3, data_anterior: '2026-12-08', confirmados: [10], recusados: [11], ...dados }, { isNewRecord: false, raw: true });
 }
 
 describe('Aula sem turma: aviso de remarcação', () => {
@@ -39,7 +39,7 @@ describe('Aula sem turma: aviso de remarcação', () => {
     // Na lista de aulas, o aviso de uma aula sem turma aparece com "Sem turma" e sem alunos.
     test('getList mostra o aviso da aula sem turma, sem alunos', async () => {
         mock.method(db.Aula, 'findAll', async (opcoes) => opcoes.where ? [{
-            id: 5, titulo: 'Verb to be', data: '2026-12-10', data_anterior: '2026-12-08',
+            id: 5, titulo: 'Escalas', data: '2026-12-10', data_anterior: '2026-12-08',
             confirmados: [10], recusados: [], turma: null
         }] : []);
         const res = criarRes();
@@ -76,10 +76,10 @@ describe('Aula sem turma: telas do MVC', () => {
 
     // No formulário de material, a aula sem turma aparece como "Sem turma - Aula".
     test('formulário de material mostra "Sem turma" no nome da aula', async () => {
-        mock.method(db.Aula, 'findAll', async () => [{ id: 1, titulo: 'Verb to be', turma: null }]);
+        mock.method(db.Aula, 'findAll', async () => [{ id: 1, titulo: 'Escalas', turma: null }]);
         const res = criarRes();
         await controllerMaterial.getCreate({}, res);
-        assert.strictEqual(res.dados.aulas[0].nome, 'Sem turma - Verb to be');
+        assert.strictEqual(res.dados.aulas[0].nome, 'Sem turma - Escalas');
     });
 });
 

@@ -102,14 +102,15 @@ describe('CRUD de usuários', () => {
     });
 
     // A listagem busca os usuários sem a coluna senha e manda para a view.
+    // perfilTexto: o perfil 'professora' aparece na tela como "professor(a)".
     test('getList lista os usuários sem a senha', async () => {
-        const findAll = mock.method(db.Usuario, 'findAll', async () => [registroFalso({ id: 1, nome: 'Ana' })]);
+        const findAll = mock.method(db.Usuario, 'findAll', async () => [registroFalso({ id: 1, nome: 'Ana', perfil: 'professora' })]);
         const res = criarRes();
         await controllerUsuario.getList({ session: ADMIN }, res);
 
         assert.ok(!findAll.mock.calls[0].arguments[0].attributes.includes('senha'));
         assert.strictEqual(res.view, 'usuario/usuarioList');
-        assert.deepStrictEqual(res.dados.usuarios, [{ id: 1, nome: 'Ana' }]);
+        assert.deepStrictEqual(res.dados.usuarios, [{ id: 1, nome: 'Ana', perfil: 'professora', perfilTexto: 'professor(a)' }]);
     });
 
     // A tela de edição abre com os dados do usuário e o perfil atual já selecionado.

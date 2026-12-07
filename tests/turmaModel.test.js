@@ -3,7 +3,7 @@ const { describe, test } = require('node:test');
 const assert = require('node:assert');
 const db = require('../config/db_sequelize');
 
-const valida = { nome: 'Inglês Básico', descricao: 'Turma da manhã', professora_id: 1 };
+const valida = { nome: 'Violão Iniciante', descricao: 'Turma da manhã', professora_id: 1 };
 
 describe('Model Turma', () => {
 
@@ -14,7 +14,7 @@ describe('Model Turma', () => {
 
     // A descrição é opcional (allowNull: true).
     test('aceita turma sem descrição', async () => {
-        await db.Turma.build({ nome: 'Inglês Básico', professora_id: 1 }).validate();
+        await db.Turma.build({ nome: 'Violão Iniciante', professora_id: 1 }).validate();
     });
 
     // Nome e professora são obrigatórios (allowNull: false).

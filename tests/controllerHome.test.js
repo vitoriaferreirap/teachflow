@@ -30,7 +30,7 @@ describe('controllerHome', () => {
     test('getHome busca as próximas aulas e separa dia e mês', async () => {
         for (const model of [db.Turma, db.Usuario, db.Aula, db.Material]) mock.method(model, 'count', async () => 0);
         const findAll = mock.method(db.Aula, 'findAll', async () => [
-            { data: '2026-12-08', toJSON: () => ({ id: 1, titulo: 'Verb to be', data: '2026-12-08' }) }
+            { data: '2026-12-08', toJSON: () => ({ id: 1, titulo: 'Escalas', data: '2026-12-08' }) }
         ]);
         const res = criarRes();
         await controllerHome.getHome({ session: { perfil: 'admin', usuarioId: 1 } }, res);

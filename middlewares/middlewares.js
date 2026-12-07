@@ -15,7 +15,9 @@ module.exports = {
             // res.locals são variáveis que ficam disponíveis em TODAS as views desta requisição.
             // O layout usa {{login}} para mostrar o nome e {{admin}}, {{professora}} e {{aluno}} para montar o menu.
             res.locals.login = req.session.login;
-            res.locals.perfil = req.session.perfil; // mostrado ao lado do nome, na barra de navegação
+            res.locals.perfil = req.session.perfil; // usado na classe da etiqueta (badge-professora, badge-aluno...)
+            // Texto do perfil mostrado ao lado do nome, no menu (ex.: 'professora' aparece como "professor(a)")
+            res.locals.perfilTexto = db.Usuario.TEXTO_PERFIL[req.session.perfil];
             res.locals.admin = req.session.perfil == 'admin';
             res.locals.professora = req.session.perfil == 'professora';
             res.locals.aluno = req.session.perfil == 'aluno';
@@ -82,7 +84,7 @@ module.exports = {
 
         // 403 no formato de cada lado: JSON na API, tela "Acesso negado" no MVC.
         function negar() {
-            if (ehApi) res.status(403).json({ erro: 'A professora só pode gerenciar usuários com perfil aluno.' });
+            if (ehApi) res.status(403).json({ erro: 'O(a) professor(a) só pode gerenciar usuários com perfil aluno.' });
             else res.status(403).render('acessoNegado');
         }
         if (perfilLogado != 'professora') return negar();

@@ -24,5 +24,8 @@ module.exports = (sequelize, Sequelize) => {
             validate: { isIn: [['admin', 'professora', 'aluno']] }
         }
     });
+    // Como cada perfil aparece nas telas. O valor gravado no banco continua 'professora'
+    // (nome da primeira versão do sistema); para o usuário ele aparece como "professor(a)".
+    Usuario.TEXTO_PERFIL = { admin: 'admin', professora: 'professor(a)', aluno: 'aluno' };
     return Usuario;
 }

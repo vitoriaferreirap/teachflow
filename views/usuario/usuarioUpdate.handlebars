@@ -28,12 +28,12 @@
                 {{#if admin}}
                 <select class="form-control" id="inputPerfil" name="perfil">
                     {{#each perfis}}
-                    <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}}</option>
+                    <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{texto}}</option>
                     {{/each}}
                 </select>
                 {{else}}
                 <input type="text" class="form-control" id="inputPerfil" value="aluno" disabled>
-                <small class="texto-suave">A professora cadastra e edita apenas alunos.</small>
+                <small class="texto-suave">O(a) professor(a) cadastra e edita apenas alunos.</small>
                 {{/if}}
             </div>
             <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Salvar</button>

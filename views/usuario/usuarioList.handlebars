@@ -1,5 +1,5 @@
 {{!-- Lista de usuários. "usuarios" vem do res.render do controllerUsuario.getList.
-      Admin vê todos os usuários; professora vê só os alunos (filtro feito no controller). --}}
+      Admin vê todos os usuários; professor(a) vê só os alunos (filtro feito no controller). --}}
 <div class="cabecalho-pagina">
     <h3><i class="bi bi-people"></i> {{#if admin}}Usuários{{else}}Alunos{{/if}}</h3>
     <a href="/usuarioCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{#if admin}}Novo usuário{{else}}Novo aluno{{/if}}</a>
@@ -21,7 +21,7 @@
                     <td class="font-weight-bold">{{nome}}</td>
                     <td>{{email}}</td>
                     {{!-- A classe muda com o perfil (badge-admin, badge-professora, badge-aluno): cada um tem uma cor no estilo.css --}}
-                    <td><span class="badge badge-{{perfil}}">{{perfil}}</span></td>
+                    <td><span class="badge badge-{{perfil}}">{{perfilTexto}}</span></td>
                     <td class="coluna-acoes">
                         <a href="/usuarioUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
                         <a href="/usuarioDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir este usuário?')"><i class="bi bi-trash"></i> Excluir</a>
