@@ -63,7 +63,7 @@ const documentacao = {
             '**Autenticação:** faça `POST /login` com email e senha. A resposta traz um `token` (JWT, válido por 2 horas). ' +
             'Clique em **Authorize** (cadeado) e cole o token: ele será enviado em todas as rotas no cabeçalho ' +
             '`Authorization: Bearer <token>`.\n\n' +
-            '**Perfis:** `admin` (tudo), `professora` (turmas, aulas, materiais e matrículas) e `aluno` (vê as próprias turmas, aulas e materiais e responde aos avisos de remarcação de aula).\n\n' +
+            '**Perfis:** `admin` (dono da plataforma: todos os usuários e tudo o mais), `professora` (cliente da plataforma: os próprios alunos, turmas, aulas, materiais e matrículas) e `aluno` (vê as próprias turmas, aulas e materiais e responde aos avisos de remarcação de aula).\n\n' +
             '**Formato dos erros:** `{ "erro": "mensagem", "detalhes": ["..."] }`.'
     },
     servers: [{ url: '/api' }],
@@ -85,7 +85,7 @@ const documentacao = {
                 }
             }
         },
-        ...crud('/usuarios', 'Usuários', 'Usuario', 'admin'),
+        ...crud('/usuarios', 'Usuários', 'Usuario', 'admin e professora'),
         ...crud('/turmas', 'Turmas', 'Turma', 'admin, professora'),
         '/turmas/{id}/alunos': {
             get: {
@@ -160,11 +160,23 @@ const documentacao = {
     }
 };
 
+// Usuários: a professora só gerencia alunos. As descrições geradas pelo crud() ganham essa regra,
+// e o 403 das rotas com {id} explica o caso da professora (middleware podeGerenciarUsuario).
+const REGRA_PROFESSORA = ' A professora só lista, cadastra, vê, edita e exclui usuários com perfil aluno: no cadastro e na edição feitos por ela, o perfil enviado é ignorado e o servidor grava "aluno".';
+for (const caminho of ['/usuarios', '/usuarios/{id}']) {
+    for (const operacao of Object.values(documentacao.paths[caminho])) {
+        operacao.description += '.' + REGRA_PROFESSORA;
+    }
+}
+for (const metodo of ['get', 'put', 'delete']) {
+    documentacao.paths['/usuarios/{id}'][metodo].responses[403] = erro('Perfil sem permissão, ou professora tentando acessar um admin ou uma professora');
+}
+
 // A exclusão de turma tem uma regra própria, então a descrição gerada pelo crud() ganha um complemento.
 documentacao.paths['/turmas/{id}'].delete.description +=
     '. As matrículas da turma são excluídas junto (CASCADE). As aulas NÃO são excluídas: ficam com turma_id = null ("Sem turma"), com os materiais, e podem ser vinculadas a outra turma pelo PUT /aulas/{id}.';
 documentacao.paths['/usuarios/{id}'].delete.description +=
-    '. Professora: as turmas dela são excluídas (e as aulas dessas turmas ficam "Sem turma"). Aluno: as matrículas dele são excluídas.';
+    ' Ao excluir uma professora, as turmas dela são excluídas (e as aulas dessas turmas ficam "Sem turma"). Ao excluir um aluno, as matrículas dele são excluídas.';
 
 // O 500 pode acontecer em qualquer rota (o responderErro.js devolve 500 para erros inesperados).
 // Em vez de repetir em cada rota, este laço passa por todas as rotas (paths) e por todos os

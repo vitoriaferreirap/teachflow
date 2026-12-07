@@ -69,7 +69,7 @@ são simulados com `mock.method`.
 | 1 | Mínimo de 1 relacionamento N:N e 3 relacionamentos 1:N | [config/db_sequelize.js](config/db_sequelize.js) (veja o modelo de dados abaixo) |
 | 2 | Mínimo de 3 perfis com permissões diferentes | Campo `perfil` em [models/relational/usuario.js](models/relational/usuario.js): `admin`, `professora` e `aluno` |
 | 3 | CRUD de todas as tabelas | Um controller por tabela em [controllers/](controllers/), **inclusive a intermediária** ([controllerMatricula.js](controllers/controllerMatricula.js)) |
-| 4 | Permissões validadas por middleware | [middlewares/middlewares.js](middlewares/middlewares.js): `sessionControl`, `permitir(...perfis)` e `alunoMatriculado` |
+| 4 | Permissões validadas por middleware | [middlewares/middlewares.js](middlewares/middlewares.js): `sessionControl`, `permitir(...perfis)`, `alunoMatriculado` e `podeGerenciarUsuario` |
 | 5 | Arquitetura MVC com front-end | `models/` (Model), `views/` (View, Handlebars) e `controllers/` (Controller) |
 | 6 | Node.js | Express + Sequelize |
 
@@ -77,7 +77,7 @@ são simulados com `mock.method`.
 
 | # | Requisito | Onde está |
 |---|---|---|
-| 1 | Autenticação e controle de acesso por token | [controllers/api/apiAuth.js](controllers/api/apiAuth.js) cria o JWT no `POST /api/login`; [middlewares/middlewaresApi.js](middlewares/middlewaresApi.js): `verificarToken` (401), `permitir(...perfis)` e `alunoMatriculado` (403) |
+| 1 | Autenticação e controle de acesso por token | [controllers/api/apiAuth.js](controllers/api/apiAuth.js) cria o JWT no `POST /api/login`; [middlewares/middlewaresApi.js](middlewares/middlewaresApi.js): `verificarToken` (401), `permitir(...perfis)` e `alunoMatriculado` (403); `podeGerenciarUsuario` (403), o mesmo middleware do MVC |
 | 2 | CRUD das mesmas tabelas e relacionamentos da Entrega 1 | [routers/api.js](routers/api.js): GET, POST, PUT e DELETE para usuários, turmas, aulas, materiais e **matrículas** (o N:N), mais `GET /api/turmas/:id/alunos` e `/api/minhas-turmas`. Controllers em [controllers/api/](controllers/api/) |
 | 3 | Documentação completa da API | [docs/swagger.js](docs/swagger.js), exibida em `/api-docs`: rotas, parâmetros, corpo das requisições, respostas, autenticação (Bearer) e códigos 200/201/204/400/401/403/404/409/500 |
 | 4 | Princípios REST | URLs com substantivos no plural, verbo HTTP para cada operação, códigos de status corretos, JSON, sem sessão (o token vai em cada requisição) |
@@ -142,9 +142,17 @@ Quando a professora muda a **data** de uma aula, os alunos da turma recebem um a
 
 ## Perfis e permissões
 
+O sistema funciona como uma plataforma:
+
+- **admin**: dono da plataforma. Gerencia todos os usuários e tem acesso total ao resto. É o único que
+  cadastra professoras e outros admins.
+- **professora**: cliente da plataforma. Gerencia o próprio trabalho: seus alunos, turmas, aulas, materiais
+  e matrículas. Não cria, não edita e não exclui admins nem professoras.
+- **aluno**: vê as turmas em que está matriculado, as aulas e os materiais, e responde aos avisos de remarcação.
+
 | Tela | admin | professora | aluno |
 |---|:---:|:---:|:---:|
-| Usuários (CRUD) | ✅ | ❌ | ❌ |
+| Usuários (CRUD) | ✅ todos | ✅ só alunos | ❌ |
 | Turmas, Aulas, Materiais e Matrículas (CRUD) | ✅ | ✅ | ❌ |
 | Minhas turmas → aulas → materiais (leitura) | ✅ vê todas as turmas | ❌ | ✅ só as turmas em que está matriculado |
 | Responder aviso de remarcação | ❌ (só vê) | ❌ | ✅ nas turmas em que está matriculado |
@@ -156,9 +164,16 @@ Quem bloqueia o acesso são os **middlewares**, e não o menu (o menu só escond
 - `permitir('admin', 'professora')`: se o perfil da sessão não está na lista, responde **403**.
 - `alunoMatriculado`: o aluno só abre `/minhasTurmas/:id` se tiver uma matrícula nessa turma. Trocar o
   número na URL dá **403**.
+- `podeGerenciarUsuario`: ao abrir, editar ou excluir um usuário, busca o usuário alvo pelo id. O admin
+  passa sempre; a professora só passa se o alvo for **aluno**. Tentar mexer em um admin ou em uma
+  professora (pela URL ou pela API) dá **403**. É o mesmo middleware no MVC e na API.
 
-Além disso, os controllers conferem no servidor que a responsável por uma turma tem perfil `professora` e
-que só usuários com perfil `aluno` são matriculados, mesmo que o formulário seja alterado no navegador.
+Além disso, os controllers aplicam regras de **dado** (não de acesso), mesmo que o formulário seja alterado
+no navegador:
+
+- a responsável por uma turma precisa ter perfil `professora`, e só usuários com perfil `aluno` são matriculados;
+- quando a professora cadastra ou edita um usuário, o servidor grava sempre `perfil: 'aluno'`;
+- a lista de usuários da professora traz só os alunos.
 
 ## Fluxo de uma requisição
 
@@ -195,7 +210,9 @@ tests/                  testes unitários (node:test); tests/api/ para a API
 
 1. **Admin** (`admin@admin.com`): crie uma professora e dois alunos. Na lista, a senha não aparece; no banco
    ela está como hash do bcrypt.
-2. **Professora:** o menu não tem "Usuários". Digite `/usuarioList` na URL e veja o **403** do middleware.
+2. **Professora:** no menu aparece "Alunos", e a lista mostra só os alunos. Cadastre um aluno: o perfil já vem
+   travado em "aluno". Depois digite na URL `/usuarioDelete/ID_DE_UMA_PROFESSORA` e veja o **403** do
+   `podeGerenciarUsuario`.
 3. Ainda como professora: crie 2 turmas, uma aula e 2 materiais (PDF e vídeo). Matricule o aluno 1 só na
    turma A e tente matriculá-lo de novo, para ver o aviso do índice único.
 4. **Aluno 1:** em "Minhas turmas", ele vê só a turma A. Abra as aulas e um material.
@@ -219,6 +236,8 @@ tests/                  testes unitários (node:test); tests/api/ para a API
 
 ## Limitações conhecidas
 
+- A professora não edita a própria conta (ela só gerencia alunos). Para trocar a senha de uma professora,
+  quem faz é o admin.
 - A exclusão usa `GET` (por exemplo `/turmaDelete/5`), seguindo o molde da disciplina. Na API REST
   (Entrega 2), a exclusão usa o verbo `DELETE`.
 - Se o admin excluir a própria conta ou mudar o próprio perfil, a sessão atual só se atualiza no próximo login.
@@ -253,7 +272,7 @@ O token é assinado com o `JWT_SECRET` do `.env` e guarda o id, o nome e o perfi
 | Recurso | Rotas | Quem pode |
 |---|---|---|
 | Login | `POST /api/login` | público |
-| Usuários | `GET /api/usuarios`, `POST /api/usuarios`, `GET/PUT/DELETE /api/usuarios/:id` | admin |
+| Usuários | `GET /api/usuarios`, `POST /api/usuarios`, `GET/PUT/DELETE /api/usuarios/:id` | admin (todos); professora (só alunos) |
 | Turmas | `GET /api/turmas`, `POST /api/turmas`, `GET/PUT/DELETE /api/turmas/:id` | admin, professora |
 | Alunos da turma (N:N) | `GET /api/turmas/:id/alunos` | admin, professora |
 | Aulas | `GET /api/aulas[?turma_id=]`, `POST /api/aulas`, `GET/PUT/DELETE /api/aulas/:id` | admin, professora |

@@ -1,7 +1,8 @@
-{{!-- Lista de usuários. "usuarios" vem do res.render do controllerUsuario.getList. --}}
+{{!-- Lista de usuários. "usuarios" vem do res.render do controllerUsuario.getList.
+      Admin vê todos os usuários; professora vê só os alunos (filtro feito no controller). --}}
 <div class="cabecalho-pagina">
-    <h3><i class="bi bi-people"></i> Usuários</h3>
-    {{#if admin}}<a href="/usuarioCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo usuário</a>{{/if}}
+    <h3><i class="bi bi-people"></i> {{#if admin}}Usuários{{else}}Alunos{{/if}}</h3>
+    <a href="/usuarioCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {{#if admin}}Novo usuário{{else}}Novo aluno{{/if}}</a>
 </div>
 <div class="card">
     <div class="table-responsive">
@@ -11,7 +12,7 @@
                     <th scope="col">Nome</th>
                     <th scope="col">Email</th>
                     <th scope="col">Perfil</th>
-                    {{#if admin}}<th scope="col" class="coluna-acoes">Ações</th>{{/if}}
+                    <th scope="col" class="coluna-acoes">Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -21,16 +22,13 @@
                     <td>{{email}}</td>
                     {{!-- A classe muda com o perfil (badge-admin, badge-professora, badge-aluno): cada um tem uma cor no estilo.css --}}
                     <td><span class="badge badge-{{perfil}}">{{perfil}}</span></td>
-                    {{!-- Dentro do #each, ../admin acessa a variável "admin" de fora da lista --}}
-                    {{#if ../admin}}
                     <td class="coluna-acoes">
                         <a href="/usuarioUpdate/{{id}}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
                         <a href="/usuarioDelete/{{id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir este usuário?')"><i class="bi bi-trash"></i> Excluir</a>
                     </td>
-                    {{/if}}
                 </tr>
                 {{else}}
-                <tr><td colspan="4" class="text-center texto-suave py-5"><i class="bi bi-inbox icone-vazio"></i>Nenhum usuário cadastrado.</td></tr>
+                <tr><td colspan="4" class="text-center texto-suave py-5"><i class="bi bi-inbox icone-vazio"></i>{{#if admin}}Nenhum usuário cadastrado.{{else}}Nenhum aluno cadastrado.{{/if}}</td></tr>
                 {{/each}}
             </tbody>
         </table>

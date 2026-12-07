@@ -24,7 +24,9 @@ function semSenha(usuario) {
 module.exports = {
     async listar(req, res) {
         try {
-            const usuarios = await db.Usuario.findAll({ attributes: COLUNAS, order: [['nome', 'ASC']] });
+            // A professora vê só os alunos; o admin vê todos. req.usuario vem do token (verificarToken).
+            const where = req.usuario.perfil == 'professora' ? { perfil: 'aluno' } : {};
+            const usuarios = await db.Usuario.findAll({ where, attributes: COLUNAS, order: [['nome', 'ASC']] });
             // res.json() envia o array como JSON. Status 200 (OK) é o padrão.
             res.json(usuarios);
         } catch (err) {
@@ -45,6 +47,8 @@ module.exports = {
         try {
             const dados = pegarCampos(req.body, ['nome', 'email', 'senha', 'perfil']);
             if (!dados.senha) return res.status(400).json({ erro: 'Dados inválidos.', detalhes: ['senha é obrigatória'] });
+            // Regra de dado: o que a professora cadastra é sempre aluno, mesmo que envie outro perfil.
+            if (req.usuario.perfil == 'professora') dados.perfil = 'aluno';
             // Mesmo bcrypt.hash da Entrega 1: a senha é guardada como hash, nunca como texto.
             dados.senha = await bcrypt.hash(dados.senha, 10);
             const usuario = await db.Usuario.create(dados);
@@ -61,6 +65,8 @@ module.exports = {
 
             // Só os campos enviados são alterados. Senha só muda se vier preenchida (como na Entrega 1).
             const dados = pegarCampos(req.body, ['nome', 'email', 'perfil']);
+            // A professora não muda o perfil do aluno (não dá para promovê-lo a professora ou admin).
+            if (req.usuario.perfil == 'professora') dados.perfil = 'aluno';
             if (req.body.senha) dados.senha = await bcrypt.hash(req.body.senha, 10);
 
             // instancia.update(dados) roda as validações do model e faz o UPDATE só desse registro.

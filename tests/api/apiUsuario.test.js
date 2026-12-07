@@ -6,6 +6,9 @@ const db = require('../../config/db_sequelize');
 const apiUsuario = require('../../controllers/api/apiUsuario');
 const { criarResApi, registroEditavel } = require('../helpers');
 
+// Os testes antigos representam o admin (que gerencia todos os usuários).
+const ADMIN = { id: 1, perfil: 'admin' };
+
 beforeEach(() => mock.method(console, 'log', () => {}));
 afterEach(() => mock.restoreAll());
 
@@ -15,7 +18,7 @@ describe('API /api/usuarios', () => {
     test('listar busca sem a senha e responde 200', async () => {
         const findAll = mock.method(db.Usuario, 'findAll', async () => [{ id: 1, nome: 'Ana' }]);
         const res = criarResApi();
-        await apiUsuario.listar({}, res);
+        await apiUsuario.listar({ usuario: ADMIN }, res);
         assert.ok(!findAll.mock.calls[0].arguments[0].attributes.includes('senha'));
         assert.strictEqual(res.statusCode, 200);
         assert.deepStrictEqual(res.corpo, [{ id: 1, nome: 'Ana' }]);
@@ -33,7 +36,7 @@ describe('API /api/usuarios', () => {
     test('criar responde 201, salva hash e não devolve a senha', async () => {
         const create = mock.method(db.Usuario, 'create', async (dados) => registroEditavel({ id: 5, ...dados }));
         const res = criarResApi();
-        await apiUsuario.criar({ body: { nome: 'Bia', email: 'bia@a.com', senha: 'abc', perfil: 'aluno', id: 99 } }, res);
+        await apiUsuario.criar({ usuario: ADMIN, body: { nome: 'Bia', email: 'bia@a.com', senha: 'abc', perfil: 'aluno', id: 99 } }, res);
 
         const gravado = create.mock.calls[0].arguments[0];
         assert.ok(await bcrypt.compare('abc', gravado.senha));
@@ -45,7 +48,7 @@ describe('API /api/usuarios', () => {
     // POST sem senha: 400.
     test('criar sem senha responde 400', async () => {
         const res = criarResApi();
-        await apiUsuario.criar({ body: { nome: 'Bia', email: 'bia@a.com', perfil: 'aluno' } }, res);
+        await apiUsuario.criar({ usuario: ADMIN, body: { nome: 'Bia', email: 'bia@a.com', perfil: 'aluno' } }, res);
         assert.strictEqual(res.statusCode, 400);
     });
 
@@ -53,7 +56,7 @@ describe('API /api/usuarios', () => {
     test('criar com email repetido responde 409', async () => {
         mock.method(db.Usuario, 'create', async () => { throw { name: 'SequelizeUniqueConstraintError', errors: [{ message: 'email must be unique' }] }; });
         const res = criarResApi();
-        await apiUsuario.criar({ body: { nome: 'Bia', email: 'bia@a.com', senha: 'x', perfil: 'aluno' } }, res);
+        await apiUsuario.criar({ usuario: ADMIN, body: { nome: 'Bia', email: 'bia@a.com', senha: 'x', perfil: 'aluno' } }, res);
         assert.strictEqual(res.statusCode, 409);
     });
 
@@ -62,7 +65,7 @@ describe('API /api/usuarios', () => {
         const usuario = registroEditavel({ id: 3, nome: 'Ana', email: 'ana@a.com', perfil: 'aluno', senha: 'hashAntigo' });
         mock.method(db.Usuario, 'findByPk', async () => usuario);
         const res = criarResApi();
-        await apiUsuario.atualizar({ params: { id: 3 }, body: { nome: 'Ana Maria' } }, res);
+        await apiUsuario.atualizar({ usuario: ADMIN, params: { id: 3 }, body: { nome: 'Ana Maria' } }, res);
         assert.strictEqual(res.statusCode, 200);
         assert.strictEqual(res.corpo.nome, 'Ana Maria');
         assert.strictEqual(res.corpo.email, 'ana@a.com');
@@ -74,7 +77,7 @@ describe('API /api/usuarios', () => {
     test('atualizar com senha nova grava o hash', async () => {
         const usuario = registroEditavel({ id: 3, nome: 'Ana', senha: 'hashAntigo' });
         mock.method(db.Usuario, 'findByPk', async () => usuario);
-        await apiUsuario.atualizar({ params: { id: 3 }, body: { senha: 'nova' } }, criarResApi());
+        await apiUsuario.atualizar({ usuario: ADMIN, params: { id: 3 }, body: { senha: 'nova' } }, criarResApi());
         assert.ok(await bcrypt.compare('nova', usuario.senha));
     });
 
@@ -82,7 +85,7 @@ describe('API /api/usuarios', () => {
     test('atualizar id inexistente responde 404', async () => {
         mock.method(db.Usuario, 'findByPk', async () => null);
         const res = criarResApi();
-        await apiUsuario.atualizar({ params: { id: 999 }, body: { nome: 'x' } }, res);
+        await apiUsuario.atualizar({ usuario: ADMIN, params: { id: 999 }, body: { nome: 'x' } }, res);
         assert.strictEqual(res.statusCode, 404);
     });
 

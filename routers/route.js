@@ -80,14 +80,18 @@ route.get("/", controllerUsuario.getLogin);
 route.post("/login", controllerUsuario.postLogin);
 route.get("/logout", controllerUsuario.getLogout);
 
-// CRUD de usuários: só o admin. O middleware permitir('admin') roda ANTES do controller;
-// se o perfil não for admin, a requisição para ali (403) e o controller nem é chamado.
-route.get("/usuarioCreate", middlewares.permitir('admin'), controllerUsuario.getCreate);
-route.post("/usuarioCreate", middlewares.permitir('admin'), controllerUsuario.postCreate);
-route.get("/usuarioList", middlewares.permitir('admin'), controllerUsuario.getList);
-route.get("/usuarioUpdate/:id", middlewares.permitir('admin'), controllerUsuario.getUpdate);
-route.post("/usuarioUpdate", middlewares.permitir('admin'), controllerUsuario.postUpdate);
-route.get("/usuarioDelete/:id", middlewares.permitir('admin'), controllerUsuario.getDelete);
+// CRUD de usuários. Os middlewares rodam ANTES do controller; se algum negar (403),
+// a requisição para ali e o controller nem é chamado.
+// Admin: gerencia todos os usuários. Professora: só alunos.
+// Listar e cadastrar: admin e professora (a lista e o perfil gravado são ajustados no controller).
+// Abrir a edição, salvar e excluir: além do permitir, o podeGerenciarUsuario busca o usuário alvo
+// e devolve 403 se a professora tentar mexer em um admin ou em uma professora.
+route.get("/usuarioCreate", middlewares.permitir('admin', 'professora'), controllerUsuario.getCreate);
+route.post("/usuarioCreate", middlewares.permitir('admin', 'professora'), controllerUsuario.postCreate);
+route.get("/usuarioList", middlewares.permitir('admin', 'professora'), controllerUsuario.getList);
+route.get("/usuarioUpdate/:id", middlewares.permitir('admin', 'professora'), middlewares.podeGerenciarUsuario, controllerUsuario.getUpdate);
+route.post("/usuarioUpdate", middlewares.permitir('admin', 'professora'), middlewares.podeGerenciarUsuario, controllerUsuario.postUpdate);
+route.get("/usuarioDelete/:id", middlewares.permitir('admin', 'professora'), middlewares.podeGerenciarUsuario, controllerUsuario.getDelete);
 
 //Controller Turma
 // CRUD de turmas: admin e professora. O aluno recebe 403.

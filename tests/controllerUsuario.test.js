@@ -9,6 +9,9 @@ const db = require('../config/db_sequelize');
 const controllerUsuario = require('../controllers/controllerUsuario');
 const { criarRes, registroFalso } = require('./helpers');
 
+// Os testes antigos representam o admin (que gerencia todos os usuários).
+const ADMIN = { perfil: 'admin' };
+
 beforeEach(() => mock.method(console, 'log', () => {})); // esconde os console.log de erro esperados
 afterEach(() => mock.restoreAll());                       // devolve os métodos de verdade depois de cada teste
 
@@ -81,7 +84,7 @@ describe('CRUD de usuários', () => {
     test('postCreate salva a senha com hash e redireciona para a lista', async () => {
         const create = mock.method(db.Usuario, 'create', async () => ({}));
         const res = criarRes();
-        await controllerUsuario.postCreate({ body: { nome: 'Bia', email: 'bia@email.com', senha: 'abc', perfil: 'aluno' } }, res);
+        await controllerUsuario.postCreate({ session: ADMIN, body: { nome: 'Bia', email: 'bia@email.com', senha: 'abc', perfil: 'aluno' } }, res);
 
         const salvo = create.mock.calls[0].arguments[0]; // o objeto que o controller mandou para o create()
         assert.notStrictEqual(salvo.senha, 'abc');
@@ -93,7 +96,7 @@ describe('CRUD de usuários', () => {
     test('postCreate com email repetido mostra mensagem de erro', async () => {
         mock.method(db.Usuario, 'create', async () => { throw { name: 'SequelizeUniqueConstraintError' }; });
         const res = criarRes();
-        await controllerUsuario.postCreate({ body: { nome: 'Bia', email: 'bia@email.com', senha: 'abc', perfil: 'aluno' } }, res);
+        await controllerUsuario.postCreate({ session: ADMIN, body: { nome: 'Bia', email: 'bia@email.com', senha: 'abc', perfil: 'aluno' } }, res);
         assert.strictEqual(res.view, 'usuario/usuarioCreate');
         assert.strictEqual(res.dados.erro, 'Este email já está cadastrado.');
     });
@@ -102,7 +105,7 @@ describe('CRUD de usuários', () => {
     test('getList lista os usuários sem a senha', async () => {
         const findAll = mock.method(db.Usuario, 'findAll', async () => [registroFalso({ id: 1, nome: 'Ana' })]);
         const res = criarRes();
-        await controllerUsuario.getList({}, res);
+        await controllerUsuario.getList({ session: ADMIN }, res);
 
         assert.ok(!findAll.mock.calls[0].arguments[0].attributes.includes('senha'));
         assert.strictEqual(res.view, 'usuario/usuarioList');
@@ -130,7 +133,7 @@ describe('CRUD de usuários', () => {
     test('postUpdate com senha em branco mantém a senha atual', async () => {
         const update = mock.method(db.Usuario, 'update', async () => [1]);
         const res = criarRes();
-        await controllerUsuario.postUpdate({ body: { id: 3, nome: 'Ana', email: 'a@a.com', senha: '', perfil: 'aluno' } }, res);
+        await controllerUsuario.postUpdate({ session: ADMIN, body: { id: 3, nome: 'Ana', email: 'a@a.com', senha: '', perfil: 'aluno' } }, res);
 
         const dados = update.mock.calls[0].arguments[0];
         assert.strictEqual(dados.senha, undefined);
@@ -141,7 +144,7 @@ describe('CRUD de usuários', () => {
     // Na edição, se uma senha nova for digitada, ela é salva com hash.
     test('postUpdate com senha nova salva o hash', async () => {
         const update = mock.method(db.Usuario, 'update', async () => [1]);
-        await controllerUsuario.postUpdate({ body: { id: 3, nome: 'Ana', email: 'a@a.com', senha: 'nova', perfil: 'aluno' } }, criarRes());
+        await controllerUsuario.postUpdate({ session: ADMIN, body: { id: 3, nome: 'Ana', email: 'a@a.com', senha: 'nova', perfil: 'aluno' } }, criarRes());
         assert.ok(await bcrypt.compare('nova', update.mock.calls[0].arguments[0].senha));
     });
 

@@ -1,6 +1,6 @@
 {{!-- Edição de usuário. O id vai escondido (hidden) para o controller saber qual registro atualizar. --}}
-<a href="/usuarioList" class="link-voltar"><i class="bi bi-arrow-left"></i> Usuários</a>
-<div class="cabecalho-pagina"><h3><i class="bi bi-people"></i> Editar usuário</h3></div>
+<a href="/usuarioList" class="link-voltar"><i class="bi bi-arrow-left"></i> {{#if admin}}Usuários{{else}}Alunos{{/if}}</a>
+<div class="cabecalho-pagina"><h3><i class="bi bi-people"></i> {{#if admin}}Editar usuário{{else}}Editar aluno{{/if}}</h3></div>
 <div class="card card-formulario">
     <div class="card-body">
         {{#if erro}}
@@ -23,11 +23,18 @@
             </div>
             <div class="form-group">
                 <label for="inputPerfil">Perfil</label>
+                {{!-- Só o admin escolhe o perfil. Para a professora o campo aparece travado em "aluno":
+                      disabled não é enviado no formulário, e o controller grava "aluno" de qualquer forma. --}}
+                {{#if admin}}
                 <select class="form-control" id="inputPerfil" name="perfil">
                     {{#each perfis}}
                     <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}}</option>
                     {{/each}}
                 </select>
+                {{else}}
+                <input type="text" class="form-control" id="inputPerfil" value="aluno" disabled>
+                <small class="texto-suave">A professora cadastra e edita apenas alunos.</small>
+                {{/if}}
             </div>
             <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Salvar</button>
             <a href="/usuarioList" class="btn btn-link texto-suave">Cancelar</a>

@@ -6,6 +6,8 @@
 //  - Sem sessão (stateless): toda requisição traz o token no cabeçalho Authorization
 const express = require('express');
 const api = require('../middlewares/middlewaresApi');
+// O podeGerenciarUsuario é o MESMO middleware usado no MVC (ele sabe se está na API pelo req.usuario).
+const { podeGerenciarUsuario } = require('../middlewares/middlewares');
 const apiAuth = require('../controllers/api/apiAuth');
 const apiUsuario = require('../controllers/api/apiUsuario');
 const apiTurma = require('../controllers/api/apiTurma');
@@ -24,16 +26,15 @@ router.post('/login', apiAuth.login);
 router.use(api.verificarToken);
 
 // Atalhos para os perfis de cada grupo de rotas (mesmas permissões da Entrega 1).
-const soAdmin = api.permitir('admin');
 const gestao = api.permitir('admin', 'professora');
 const leitura = api.permitir('aluno', 'admin');
 
-// Usuários: só admin
-router.get('/usuarios', soAdmin, apiUsuario.listar);
-router.post('/usuarios', soAdmin, apiUsuario.criar);
-router.get('/usuarios/:id', soAdmin, apiUsuario.buscar);
-router.put('/usuarios/:id', soAdmin, apiUsuario.atualizar);
-router.delete('/usuarios/:id', soAdmin, apiUsuario.excluir);
+// Usuários: admin gerencia todos; professora só alunos (podeGerenciarUsuario nas rotas com :id).
+router.get('/usuarios', gestao, apiUsuario.listar);
+router.post('/usuarios', gestao, apiUsuario.criar);
+router.get('/usuarios/:id', gestao, podeGerenciarUsuario, apiUsuario.buscar);
+router.put('/usuarios/:id', gestao, podeGerenciarUsuario, apiUsuario.atualizar);
+router.delete('/usuarios/:id', gestao, podeGerenciarUsuario, apiUsuario.excluir);
 
 // Turmas: admin e professora
 router.get('/turmas', gestao, apiTurma.listar);

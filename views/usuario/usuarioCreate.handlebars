@@ -1,6 +1,6 @@
 {{!-- Cadastro de usuário. O atributo name de cada campo vira a chave em req.body (ex.: req.body.email). --}}
-<a href="/usuarioList" class="link-voltar"><i class="bi bi-arrow-left"></i> Usuários</a>
-<div class="cabecalho-pagina"><h3><i class="bi bi-people"></i> Novo usuário</h3></div>
+<a href="/usuarioList" class="link-voltar"><i class="bi bi-arrow-left"></i> {{#if admin}}Usuários{{else}}Alunos{{/if}}</a>
+<div class="cabecalho-pagina"><h3><i class="bi bi-people"></i> {{#if admin}}Novo usuário{{else}}Novo aluno{{/if}}</h3></div>
 <div class="card card-formulario">
     <div class="card-body">
         {{#if erro}}
@@ -21,12 +21,19 @@
             </div>
             <div class="form-group">
                 <label for="inputPerfil">Perfil</label>
+                {{!-- Só o admin escolhe o perfil. Para a professora o campo aparece travado em "aluno":
+                      disabled não é enviado no formulário, e o controller grava "aluno" de qualquer forma. --}}
+                {{#if admin}}
                 <select class="form-control" id="inputPerfil" name="perfil">
                     {{!-- #each percorre a lista "perfis" enviada pelo controller --}}
                     {{#each perfis}}
                     <option value="{{valor}}" {{#if selecionado}}selected{{/if}}>{{valor}}</option>
                     {{/each}}
                 </select>
+                {{else}}
+                <input type="text" class="form-control" id="inputPerfil" value="aluno" disabled>
+                <small class="texto-suave">A professora cadastra e edita apenas alunos.</small>
+                {{/if}}
             </div>
             <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Cadastrar</button>
             <a href="/usuarioList" class="btn btn-link texto-suave">Cancelar</a>

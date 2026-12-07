@@ -50,7 +50,10 @@ module.exports = {
     },
     async postCreate(req, res) {
         try {
-            const { nome, email, senha, perfil } = req.body;
+            const { nome, email, senha } = req.body;
+            // Regra de DADO (não de acesso): a professora só cadastra alunos. O perfil é decidido aqui no
+            // servidor, então mesmo que alguém altere o formulário e envie "admin", grava "aluno".
+            const perfil = req.session.perfil == 'admin' ? req.body.perfil : 'aluno';
 
             // ===== bcrypt.hash =====
             // bcrypt.hash(senha, 10) transforma a senha em um hash (texto embaralhado) antes de salvar.
@@ -72,7 +75,10 @@ module.exports = {
         try {
             // findAll() faz um SELECT e devolve todos os registros.
             // attributes escolhe as colunas (a senha fica de fora); order ordena por nome.
+            // A professora vê só os alunos (WHERE perfil = 'aluno'); o admin vê todos (where vazio).
+            const where = req.session.perfil == 'professora' ? { perfil: 'aluno' } : {};
             const usuarios = await db.Usuario.findAll({
+                where: where,
                 attributes: ['id', 'nome', 'email', 'perfil'],
                 order: [['nome', 'ASC']]
             });
@@ -96,7 +102,10 @@ module.exports = {
     },
     async postUpdate(req, res) {
         try {
-            const { id, nome, email, senha, perfil } = req.body;
+            const { id, nome, email, senha } = req.body;
+            // Mesma regra de dado do cadastro: a professora não consegue transformar um aluno em
+            // professora ou admin. (Quem garante que o alvo é aluno é o middleware podeGerenciarUsuario.)
+            const perfil = req.session.perfil == 'admin' ? req.body.perfil : 'aluno';
             const dados = { nome, email, perfil };
 
             // Se o campo senha veio vazio, a senha atual é mantida.

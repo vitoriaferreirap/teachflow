@@ -66,5 +66,42 @@ module.exports = {
             console.log(err);
             res.status(403).render('acessoNegado');
         }
+    },
+    // Permissão sobre UM usuário (ver pelo id, editar ou excluir). Usado no MVC e na API.
+    //   admin      -> pode gerenciar qualquer usuário;
+    //   professora -> só usuários com perfil aluno (admin e professora: 403).
+    // Vem DEPOIS do permitir('admin', 'professora') nas rotas: aqui só se decide sobre o usuário alvo.
+    // É async porque precisa buscar no banco o perfil do usuário alvo.
+    async podeGerenciarUsuario(req, res, next) {
+        // Na API, quem está logado vem do token (req.usuario, preenchido pelo verificarToken).
+        // No MVC, vem da sessão (req.session). Assim o mesmo middleware serve nos dois lugares.
+        const ehApi = req.usuario != undefined;
+        const perfilLogado = ehApi ? req.usuario.perfil : req.session.perfil;
+
+        if (perfilLogado == 'admin') return next();
+
+        // 403 no formato de cada lado: JSON na API, tela "Acesso negado" no MVC.
+        function negar() {
+            if (ehApi) res.status(403).json({ erro: 'A professora só pode gerenciar usuários com perfil aluno.' });
+            else res.status(403).render('acessoNegado');
+        }
+        if (perfilLogado != 'professora') return negar();
+
+        try {
+            // O id do usuário alvo vem da URL (/usuarioUpdate/5, /api/usuarios/5)
+            // ou do formulário de edição do MVC (POST /usuarioUpdate manda o id no corpo).
+            const id = req.params.id || req.body.id;
+            // attributes: só precisa do perfil para decidir
+            const alvo = await db.Usuario.findByPk(id, { attributes: ['id', 'perfil'] });
+            // Usuário que não existe: deixa o controller responder (404 na API, volta para a lista no MVC).
+            if (!alvo) return next();
+            if (alvo.perfil == 'aluno') next();
+            else negar();
+        } catch (err) {
+            // Ex.: id que não é número (/api/usuarios/abc) gera erro no banco.
+            console.log(err);
+            if (ehApi) res.status(400).json({ erro: 'Id de usuário inválido.' });
+            else res.status(403).render('acessoNegado');
+        }
     }
 };

@@ -39,6 +39,10 @@
             <a href="/aulaList" class="menu-item" data-secao="aula"><i class="bi bi-journal-text"></i> Aulas</a>
             <a href="/materialList" class="menu-item" data-secao="material"><i class="bi bi-collection-play"></i> Materiais</a>
             <a href="/matriculaList" class="menu-item" data-secao="matricula"><i class="bi bi-person-check"></i> Matrículas</a>
+            {{!-- A professora gerencia só alunos: o item leva para a mesma lista de usuários, já filtrada no controller --}}
+            {{#if professora}}
+            <a href="/usuarioList" class="menu-item" data-secao="usuario"><i class="bi bi-people"></i> Alunos</a>
+            {{/if}}
             {{/if}}
 
             {{#if admin}}
